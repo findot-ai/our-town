@@ -4,7 +4,7 @@ begin;
 -- big은 화면 방식(글 목록), fast는 마을이 크는 속도. 나이를 올려도 레벨과 땅이 줄지 않게 fast는 처음 정한 대로 둔다
 create function town.sy() returns int language sql stable set search_path = '' as $$ select extract(year from town.today() - interval '2 months')::int $$;
 alter table town.kid add column lv int not null default 4 check (lv between 4 and 11), add column lvy int, add column fast boolean not null default true, add column subs text[] not null default '{}' check (cardinality(subs) <= 6 and subs <@ array['han', 'word', 'num', 'write', 'abc', 'puzzle', 'math', 'news', 'read']);
-update town.kid set lv = case when big then 11 else 4 end, lvy = town.sy(), fast = not big;
+update town.kid set lv = case when big then 11 else 4 end, lvy = town.sy(), fast = not big where true;
 alter table town.kid drop constraint kid_unit_check, add constraint kid_unit_check check (unit ~ '^[a-z0-9]{3,5}$');
 
 -- 부모가 고른 과목. 비어 있으면 나이에 맞춘 것

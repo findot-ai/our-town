@@ -34,9 +34,9 @@ export const cal = () => {
   const E = [[0, '16:00', '하린 피아노', '음악 학원'], [0, '18:30', '할머니와 저녁', ''], [1, '10:00', '도담 치과', '튼튼 치과'], [2, '', '도서관 책 반납', ''], [3, '14:00', '수영 수업', '구민 체육관'], [5, '11:00', '가족 사진 찍기', ''], [12, '', '하린 생일', '']];
   return { list: E.map(([n, at, title, where]) => ({ title, where, from: iso(n), to: iso(n), at })), dday: [{ title: '하린 생일', day: iso(12) }] };
 };
-// 오늘은 맑고 내일은 비
+// 오늘은 맑고 내일은 비. 기온은 여는 달에 맞춘다
 export const sky = () => {
-  const day = [0, 1, 2, 3, 4, 5, 6].map(iso), code = [1, 61, 3, 0, 2, 1, 3], hi = [24, 19, 21, 24, 25, 24, 22], time = [], t = [], p = [], mm = [], w = [];
+  const day = [0, 1, 2, 3, 4, 5, 6].map(iso), code = [1, 61, 3, 0, 2, 1, 3], cold = [21, 18, 12, 5, 0, -3, -5, -5, -1, 5, 12, 18][Number(iso(0).slice(5, 7)) - 1], hi = [24, 23, 21, 24, 25, 24, 22].map((x) => x - cold), time = [], t = [], p = [], mm = [], w = [];
   day.forEach((d, i) => { for (let h = 0; h < 24; h++) { time.push(`${d}T${pad(h)}:00`); t.push(hi[i] - 8 + 8 * Math.max(0, Math.sin((h - 6) / 14 * Math.PI))); p.push(i === 1 ? 80 : 5); mm.push(i === 1 ? 1 : 0); w.push(code[i]); } });
-  return { current: { temperature_2m: 22, weather_code: 1 }, hourly: { time, temperature_2m: t, precipitation_probability: p, precipitation: mm, weather_code: w }, daily: { time: day, weather_code: code, temperature_2m_max: hi, temperature_2m_min: hi.map((x) => x - 8) } };
+  return { current: { temperature_2m: 22 - cold, weather_code: 1 }, hourly: { time, temperature_2m: t, precipitation_probability: p, precipitation: mm, weather_code: w }, daily: { time: day, weather_code: code, temperature_2m_max: hi, temperature_2m_min: hi.map((x) => x - 8) } };
 };

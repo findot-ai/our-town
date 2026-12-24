@@ -45,7 +45,7 @@ create function public.home_act(p_do text, p jsonb) returns jsonb language plpgs
     if exists (select 1 from town.family) then return '{"err":"family"}'; end if;
     select * into d from town.door;
     if d.h is null or d.until < clock_timestamp() or d.tries >= 10 then return '{"err":"door"}'; end if;
-    if d.h <> town.h(coalesce(p ->> 'code', '')) then update town.door set tries = tries + 1; return '{"err":"code"}'; end if;
+    if d.h <> town.h(coalesce(p ->> 'code', '')) then update town.door set tries = tries + 1 where true; return '{"err":"code"}'; end if;
     if (p ->> 'check')::boolean then return '{"ok":true}'; end if;
     if jsonb_array_length(p -> 'kids') not between 1 and 4 then raise exception 'kids'; end if;
     insert into town.family (feat_off) values (array(select jsonb_array_elements_text(p -> 'off'))) returning id into f;
@@ -60,7 +60,7 @@ create function public.home_act(p_do text, p jsonb) returns jsonb language plpgs
         insert into town.task (family, kid, title, icon, stars, chk, days) values (f, i, btrim(t ->> 'title'), t ->> 'icon', (t ->> 'stars')::int, (t ->> 'chk')::boolean, array(select jsonb_array_elements_text(t -> 'days')::int));
       end loop;
     end loop;
-    delete from town.door;
+    delete from town.door where true;
     return town.full(f) || town.push_of();
   end if;
   if p_do not in ('feat', 'kid_new', 'kid_name', 'adult', 'unadult') then return town.home_act_10(p_do, p); end if;

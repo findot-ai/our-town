@@ -6,11 +6,11 @@ import { serve } from '../test/server.mjs';
 const O = process.env.OUT || 'dist-film', T = { html: 'text/html', js: 'text/javascript', wasm: 'application/wasm', json: 'application/json' }; mkdirSync(O, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const CSS = `*{box-sizing:border-box}body.film{margin:0;background:linear-gradient(#0f2a42,#1c5468)!important;height:1920px;overflow:hidden}.film header,.film #hint,.film #unturn{display:none!important}
-.film #cap{position:fixed;left:60px;right:60px;top:250px;height:220px;display:flex;align-items:center;justify-content:center;text-align:center;font:800 68px/1.28 Inter,"Noto Sans KR","Noto Sans CJK KR",sans-serif;color:#fff;word-break:keep-all;white-space:pre-line;transition:opacity .25s,transform .25s;z-index:20}#cap.no{opacity:0;transform:translateY(18px)}
+.film #cap{position:fixed;left:60px;right:60px;top:250px;height:220px;display:flex;align-items:center;justify-content:center;text-align:center;font:800 68px/1.28 Inter,"Noto Sans KR","Noto Sans CJK KR",sans-serif;color:#fff;word-break:keep-all;white-space:pre-line;transition:opacity .25s,transform .25s;z-index:20}#cap:before{content:'';position:absolute;left:-60px;right:-60px;top:-260px;bottom:-14px;background:#10304a;opacity:0;z-index:-1;transition:opacity .4s}.film[data-s=hook] #cap:before{opacity:.92}#cap.no{opacity:0;transform:translateY(18px)}
 .film main{display:block!important;position:static!important;padding:0!important}.film #pw,.film #hw,.film .dev{position:fixed!important;visibility:visible!important;z-index:5!important;overflow:hidden;border:20px solid #0a1520;box-shadow:0 30px 70px rgba(0,0,0,.45);transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .4s;margin:0!important;background:#dff0f7}
 .film #pw{left:14px!important;top:520px!important;width:1052px!important;height:799px!important;border-radius:44px!important}.film #pad{transform:scale(.988)!important}
 .film #hw,.film .dev{left:175px!important;top:500px!important;width:730px!important;height:1060px!important;border-radius:70px!important}.film #phone,.film .dev iframe{width:390px!important;height:577px!important;transform:scale(1.77)!important;transform-origin:0 0;border:0}
-.film[data-s=pad] #hw{transform:translateX(1100px);opacity:0}.film[data-s=phone] #pw{transform:translateX(-1100px);opacity:0}.film[data-s=end] #pw{transform:translateY(120px) scale(.86)}.film[data-s=end] #hw{transform:translateX(1100px);opacity:0}
+.film[data-s=hook] #pw{transform:scale(2.35);transform-origin:27% 47%}.film[data-s=hook] #hw{transform:translateX(1100px);opacity:0}.film #pw{transform-origin:27% 47%}.film[data-s=end] #pw{transform-origin:50% 50%}.film[data-s=pad] #hw{transform:translateX(1100px);opacity:0}.film[data-s=phone] #pw{transform:translateX(-1100px);opacity:0}.film[data-s=end] #pw{transform:translateY(120px) scale(.86)}.film[data-s=end] #hw{transform:translateX(1100px);opacity:0}
 #foot{position:fixed;left:0;right:0;bottom:270px;text-align:center;font:600 34px/1.5 Inter,"Noto Sans KR","Noto Sans CJK KR",sans-serif;color:#cfe3ec;white-space:pre-line}
 .film .dev{height:1240px!important}.film .dev iframe{height:679px!important}
 #dot{position:fixed;left:0;top:0;width:84px;height:84px;margin:-42px;border-radius:42px;background:rgba(255,255,255,.55);border:5px solid #fff;box-shadow:0 0 0 3px rgba(10,30,50,.35);z-index:30;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .25s;opacity:0;pointer-events:none}#dot.tap{background:#ffd34d}`;
@@ -37,17 +37,17 @@ async function reel() {
   const A = p.frameLocator('#pad'), H = p.frameLocator('#phone'), nav = (t) => A.locator('nav button', { hasText: t }), { cap, tap, xy } = tools(p);
   // 소원이 3개 남은 상태에서 시작해 부모가 확인하면 이뤄지게 한다. 모은 스티커는 집 한 채 값으로 맞춘다
   await p.evaluate(async () => { await window.town.rpc('home_act', { p_do: 'season', p: { on: false } }); await window.town.db.exec("update town.wish set base = base - 9 where title = '놀이공원 가기'"); for (const f of document.querySelectorAll('iframe')) f.contentDocument.dispatchEvent(new Event('visibilitychange')); });
-  await stage(p); await p.evaluate(() => { document.body.dataset.s = 'pad'; }); await A.getByText('57/60').first().waitFor(); await wait(900);
+  await stage(p); await p.evaluate(() => { document.body.dataset.s = 'hook'; }); await A.getByText('57/60').first().waitFor(); await wait(900);
   const foot = (t) => p.evaluate((t) => { document.querySelector('#foot').textContent = t; }, t); await foot('화면은 예시 가족이에요'); await cap(CAP[0]); await wait(400);
   await film(p, 'reel', async () => {
-    await wait(2100);
+    await wait(2000); await p.evaluate(() => { document.body.dataset.s = 'pad'; }); await wait(1500);
     await tap(nav('할 일')); await cap(CAP[1]); await tap(A.locator('button', { hasText: '다 했어요!' })); await wait(2000);
     await cap(CAP[2]); await tap(nav('마을')); await wait(500); await tap(A.locator('button', { hasText: '건물 짓기' })); await wait(500); await tap(A.locator('[data-buy]').first()); await wait(400);
     { const r = await A.locator('.land').boundingBox(), z = .988, N = (await p.evaluate(async () => (await window.town.rpc('pad_state', { p_token: window.town.token })).kids[0].land)), W = r.width / z, h = r.height / z, q = 130, t = Math.min((W - 20) / (N * 2), (h - q) / (N + .9)) * .98, x = 3, y = 5; await xy(r.x + (W / 2 + (x - y) * t) * z, r.y + (q * .78 + (h - q - t * (N + .8)) / 2 + (x + y + 1) * t / 2) * z); } await wait(2300);
     await tap(nav('홈')); await cap(CAP[3]); await tap(A.locator('.fr [data-v="flow"]')); await wait(500); await tap(A.locator('button', { hasText: '했어요!' })); await wait(700); await tap(A.locator('button', { hasText: '했어요!' })); await wait(900);
     await cap(CAP[4]); await tap(nav('배우기')); await wait(900); await tap(A.locator('.seg button', { hasText: '도담' })); await wait(700); await tap(A.locator('button', { hasText: '따라 쓰기' })); await wait(1700);
     await cap(CAP[5], 'phone'); await wait(500); await tap(H.locator('button', { hasText: '스티커 2개 주기' })); await wait(900);
-    await cap(CAP[6], 'pad'); await wait(1900); await tap(A.locator('[data-x]')); await tap(nav('마을')); await wait(300);
+    await cap(CAP[6], 'pad'); await wait(1900); await tap(A.locator('[data-x]')); await tap(nav('마을')); await tap(A.locator('.seg button', { hasText: '하린' })); await wait(200);
     await foot('설치 방법을 보내드릴게요\n팔로우해 두시면 다음에 만드는 것도 볼 수 있어요'); await cap(CAP[7], 'end'); await wait(3400);
   });
 }

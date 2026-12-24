@@ -862,7 +862,7 @@ grant execute on function public.push_take(text), public.push_done(text, bigint[
 -- big은 화면 방식(글 목록), fast는 마을이 크는 속도. 나이를 올려도 레벨과 땅이 줄지 않게 fast는 처음 정한 대로 둔다
 create function town.sy() returns int language sql stable set search_path = '' as $$ select extract(year from town.today() - interval '2 months')::int $$;
 alter table town.kid add column lv int not null default 4 check (lv between 4 and 11), add column lvy int, add column fast boolean not null default true, add column subs text[] not null default '{}' check (cardinality(subs) <= 6 and subs <@ array['han', 'word', 'num', 'write', 'abc', 'puzzle', 'math', 'news', 'read']);
-update town.kid set lv = case when big then 11 else 4 end, lvy = town.sy(), fast = not big;
+update town.kid set lv = case when big then 11 else 4 end, lvy = town.sy(), fast = not big where true;
 alter table town.kid drop constraint kid_unit_check, add constraint kid_unit_check check (unit ~ '^[a-z0-9]{3,5}$');
 
 -- 부모가 고른 과목. 비어 있으면 나이에 맞춘 것
@@ -1042,7 +1042,7 @@ create function public.home_act(p_do text, p jsonb) returns jsonb language plpgs
     if exists (select 1 from town.family) then return '{"err":"family"}'; end if;
     select * into d from town.door;
     if d.h is null or d.until < clock_timestamp() or d.tries >= 10 then return '{"err":"door"}'; end if;
-    if d.h <> town.h(coalesce(p ->> 'code', '')) then update town.door set tries = tries + 1; return '{"err":"code"}'; end if;
+    if d.h <> town.h(coalesce(p ->> 'code', '')) then update town.door set tries = tries + 1 where true; return '{"err":"code"}'; end if;
     if (p ->> 'check')::boolean then return '{"ok":true}'; end if;
     if jsonb_array_length(p -> 'kids') not between 1 and 4 then raise exception 'kids'; end if;
     insert into town.family (feat_off) values (array(select jsonb_array_elements_text(p -> 'off'))) returning id into f;
@@ -1057,7 +1057,7 @@ create function public.home_act(p_do text, p jsonb) returns jsonb language plpgs
         insert into town.task (family, kid, title, icon, stars, chk, days) values (f, i, btrim(t ->> 'title'), t ->> 'icon', (t ->> 'stars')::int, (t ->> 'chk')::boolean, array(select jsonb_array_elements_text(t -> 'days')::int));
       end loop;
     end loop;
-    delete from town.door;
+    delete from town.door where true;
     return town.full(f) || town.push_of();
   end if;
   if p_do not in ('feat', 'kid_new', 'kid_name', 'adult', 'unadult') then return town.home_act_10(p_do, p); end if;
