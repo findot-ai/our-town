@@ -1,0 +1,31 @@
+{
+  "name": "family-town",
+  "version": "1.0.0",
+  "description": "우리집 마을",
+  "scripts": {
+    "build": "node scripts/build.mjs && node scripts/check.mjs",
+    "test": "npm run build && node test/sql.mjs && node test/ui.mjs && node test/town.mjs && node test/meet.mjs && node test/season.mjs && node test/quiz.mjs && node test/learn.mjs && node test/lines.mjs && node test/puzzle.mjs && node test/write.mjs && node test/cal.mjs && node test/out.mjs && node test/flow.mjs && node test/push.mjs && node test/age.mjs && node test/setup.mjs && node scripts/demo.mjs && node test/demo.mjs",
+    "sql": "node scripts/sql.mjs",
+    "demo": "npm run build && node scripts/demo.mjs",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@supabase/supabase-js": "^2.121.0",
+    "acorn": "^8.19.2",
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.176.2",
+    "ws": "^8.23.4"
+  },
+  "cloudflare": {
+    "bindings": {
+      "SUPABASE_URL": { "description": "Supabase 프로젝트 주소. https://로 시작하고 .supabase.co로 끝나요" },
+      "SUPABASE_KEY": { "description": "Supabase의 Publishable key. sb_publishable_로 시작해요. sb_secret_로 시작하는 비밀 키는 넣지 마세요" }
+    }
+  },
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ical.js": "^2.2.1"
+  }
+}

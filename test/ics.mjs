@@ -1,0 +1,5 @@
+/* 시험용 iCal 글 */
+const TZ = 'BEGIN:VTIMEZONE\r\nTZID:Asia/Seoul\r\nBEGIN:STANDARD\r\nTZOFFSETFROM:+0900\r\nTZOFFSETTO:+0900\r\nTZNAME:KST\r\nDTSTART:19700101T000000\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VTIMEZONE\r\nTZID:America/New_York\r\nBEGIN:STANDARD\r\nTZOFFSETFROM:-0400\r\nTZOFFSETTO:-0500\r\nTZNAME:EST\r\nDTSTART:19701101T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0400\r\nTZNAME:EDT\r\nDTSTART:19700308T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU\r\nEND:DAYLIGHT\r\nEND:VTIMEZONE\r\n';
+let u = 0;
+export const ev = (title, s, e, x = '') => `BEGIN:VEVENT\r\nUID:${x.match(/UID=(\w+)/)?.[1] || 'u' + u++}\r\nSUMMARY:${title}\r\nDTSTART${s}\r\n${e ? `DTEND${e}\r\n` : ''}${x.replace(/UID=\w+\|?/, '').split('|').filter(Boolean).map((y) => y + '\r\n').join('')}END:VEVENT\r\n`;
+export const ics = (l) => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Google Inc//Google Calendar 70.9054//EN\r\n${TZ}${l.join('')}END:VCALENDAR\r\n`;

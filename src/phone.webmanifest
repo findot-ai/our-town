@@ -1,0 +1,1 @@
+{ "name": "우리집 마을 · 부모", "short_name": "마을 부모", "lang": "ko", "id": "/phone", "start_url": "/phone", "scope": "/phone", "display": "standalone", "background_color": "#eaf4f8", "theme_color": "#eaf4f8", "icons": [{ "src": "/icon.png", "sizes": "180x180", "type": "image/png" }] }

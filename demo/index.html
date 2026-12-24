@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>우리집 마을 체험판</title>
+<meta name="description" content="안 쓰는 아이패드를 가족 일정과 할 일 판으로. 설치 없이 해 보는 체험판입니다.">
+<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#14304a;color:#fff;overflow:hidden;height:100vh;height:100dvh;-webkit-text-size-adjust:100%}
+header{padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}h1{font-size:18px;margin:0}header p{margin:0;font-size:14px;color:#c5dde8;flex:1 1 220px}
+a,button{font:inherit;font-weight:700;color:inherit;min-height:44px;border:0;border-radius:14px;padding:0 16px;cursor:pointer}#get{background:#ffe08a;color:#14304a;text-decoration:none;display:inline-flex;align-items:center}
+[role=tablist]{display:flex;gap:6px;width:100%}[role=tab]{flex:1;background:#24476a}[aria-selected=true]{background:#fff;color:#14304a}#n{background:#d0341f;color:#fff;border-radius:11px;padding:1px 8px;margin-left:6px;font-size:14px}
+iframe{border:0;display:block;transform-origin:0 0;background:#dff0f7}#pad{width:1024px;height:768px}#phone{width:100%;height:100%}#pw,#hw{overflow:hidden;margin:auto}
+main{position:relative}[data-v=pad] #hw,[data-v=phone] #pw{position:absolute;left:0;top:0;width:100%;visibility:hidden;z-index:-1}[data-v=phone] #hint{display:none}#hint{padding:18px 18px 0}#hint ol{margin:14px 0 0;padding-left:20px;line-height:1.7}#turn{background:#ffe08a;color:#14304a;width:100%}
+.wide [role=tablist],.wide #hint,#unturn{display:none}.wide main{display:flex;gap:24px;padding:0 24px}.wide #pw,.wide #hw{position:static!important;visibility:visible!important;z-index:auto!important;border-radius:20px;margin:0}
+.turned header,.turned #hint{display:none}.turned main{height:100%;display:flex;align-items:center}.turned #unturn{display:block;position:fixed;right:8px;bottom:8px;background:rgba(20,48,74,.85);color:#fff;z-index:2}
+#wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#14304a;z-index:3;font-size:20px}#wait p{font-size:15px;color:#c5dde8}</style></head>
+<body data-v="pad"><header><h1>우리집 마을 체험판</h1><p>가짜 가족이에요. 마음껏 눌러 보세요. 새로 고치면 처음으로 돌아가요.</p><a id="get" hidden>우리 집에 설치하기</a>
+<div role="tablist"><button role="tab" data-show="pad">아이패드 (아이)</button><button role="tab" data-show="phone">부모 폰<span id="n" hidden></span></button></div></header>
+<main><div id="pw"><iframe id="pad" title="아이패드 화면"></iframe></div><div id="hint"><button id="turn">크게 보기 (폰을 옆으로 돌려요)</button><ol><li>할 일에서 <b>다 했어요!</b>를 눌러 스티커를 받아요</li><li>마을에서 모은 스티커로 집을 지어요</li><li>부모 폰으로 넘어가 숙제를 확인해 줘요</li></ol></div><div id="hw"><iframe id="phone" title="부모 폰 화면"></iframe></div></main>
+<button id="unturn">작게</button><div id="wait"><b>마을을 여는 중이에요</b><p>처음 한 번은 5MB쯤 받아요</p></div><script nomodule>document.getElementById("wait").innerHTML="<b>이 브라우저에서는 체험판이 열리지 않아요</b><p>최신 크롬이나 사파리에서 열어 주세요.</p>"</script><script type="module" src="demo.js"></script></body></html>

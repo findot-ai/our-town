@@ -1,0 +1,45 @@
+/* 배우기 문제: 보기는 항상 4개이고 겹치지 않으며, 답은 문제 글에서 다시 계산한 값과 같다 */
+import assert from 'node:assert/strict';
+import { UNITS, cards, math, test, unitsOf } from '../src/learn.js';
+import { grade } from './grade.mjs';
+import { make } from '../src/puzzle.js';
+import { ABC, HAN, HEAR, RID, SAME } from '../src/words.js';
+const num = (s) => Number(String(s).replace(/[^\d.]/g, ''));
+const fr = (h) => { const w = /<i>(\d+)<\/i>/.exec(h), u = [...h.matchAll(/<u>(\d+)<\/u>/g)].map((x) => Number(x[1])); return [(w ? Number(w[1]) : 0) * u[1] + u[0], u[1]]; };
+const check = {
+  big(q, a) { const m = /^([\d,]+)에서 숫자 (\d)/.exec(q.q); if (!m) return assert.equal(num(a), Math.max(...q.o.map(num))); const s = m[1].replace(/,/g, ''), i = s.indexOf(m[2]); assert.equal(s.split(m[2]).length, 2); assert.equal(num(a), Number(m[2]) * 10 ** (s.length - 1 - i)); },
+  mul(q, a) { const [x, y] = q.q.match(/\d+/g).map(Number); if (q.q.includes('×')) assert.equal(num(a), x * y); else assert.deepEqual(a.match(/\d+/g).map(Number), [Math.floor(x / y), x % y]); },
+  ang(q, a) { const v = q.q.match(/\d+/g).map(Number); assert.equal(num(a), (v.length === 2 ? 180 : 360) - v.reduce((x, y) => x + y)); assert.ok(num(a) > 0 && num(a) < 180); },
+  fra(q, a) { const p = q.q.includes('+'), [x, y] = q.q.split(p ? ' + ' : ' − ').map(fr), r = fr(a); assert.equal(r[1], x[1]); assert.equal(r[0], p ? x[0] + y[0] : x[0] - y[0]); assert.ok(r[0] > 0); },
+  dec(q, a) { const [x, y] = q.q.match(/[\d.]+/g).map(Number); assert.ok(Math.abs(num(a) - (q.q.includes('+') ? x + y : x - y)) < 1e-9); },
+  pat(q, a) { const v = q.q.split('□')[0].match(/\d+/g).map(Number), d = v[1] - v[0]; assert.equal(num(a), v[2] - v[1] === d ? v[3] + d : v[3] * v[1] / v[0]); },
+  fig(q, a) { const n = { 오각형: 5, 육각형: 6, 칠각형: 7, 팔각형: 8 }, k = Object.keys(n).find((x) => q.q.includes(x)); if (q.q.includes('대각선')) { let c = 0; for (let i = 0; i < n[k]; i++) for (let j = i + 2; j < n[k]; j++) if (i || j < n[k] - 1) c++; assert.equal(num(a), c); } else if (k) assert.equal(num(a), n[k] * num(/\d+ cm/.exec(q.q)[0])); else assert.equal(a, { 마: '평행사변형', 변: '마름모', 각: '정사각형' }[q.q.includes('두 쌍') ? '마' : q.q.includes('직각') ? '각' : '변']); },
+  gra(q, a) { const v = [...q.pic.matchAll(/height="(\d+)" fill/g)].map((x) => Number(x[1]) / 17); assert.equal(v.length, 4); assert.equal(num(a), q.q.includes('모두') ? v.reduce((x, y) => x + y) : Math.max(...v) - Math.min(...v)); }
+};
+// 나중에 더한 유형: 글에서 수를 읽어 따로 계산한다
+const N = (q) => q.q.replace(/<[^>]+>/g, ' ').replace(/,(?=\d{3})/g, '').match(/\d+(\.\d+)?/g).map(Number), V = (q) => [...q.pic.matchAll(/height="(\d+)" fill/g)].map((x) => Number(x[1]) / 17), nm = (q) => [...q.pic.matchAll(/font-size="19"[^>]*>([^<]+)</g)].map((x) => x[1]), F = (q) => q.q.match(/<span class="fc">.*?<\/span><\/span>|<span class="fc">.*?<\/u><\/span><\/span>/g).map(fr);
+const same = (x, y) => assert.ok(Math.abs(x - y) < 1e-9, `${x} ${y}`), more = [
+  [/^10000이 (\d)/, (q, a) => { const v = N(q); same(num(a), v[0] * v[1] + v[2] * v[3] + v[4] * v[5]); }], [/뛰어 세면/, (q, a) => { const v = N(q); same(num(a), v[0] + v[1] * v[2]); }], [/^\d[\d,]*의 [\d,]+배는/, (q, a) => { const v = N(q); same(num(a), v[0] * v[1]); }], [/저금하면/, (q, a) => { const v = N(q); same(num(a), v[0] * v[1]); }],
+  [/구슬이/, (q, a) => { const v = N(q); same(num(a), v[0] * v[1]); }], [/^사탕/, (q, a) => { const v = N(q); assert.deepEqual(a.match(/\d+/g).map(Number), [Math.floor(v[0] / v[1]), v[0] % v[1]]); }], [/^□ ×/, (q, a) => { const v = N(q); same(num(a) * v[0], v[1]); }], [/버스는 적어도/, (q, a) => { const v = N(q); same(num(a), Math.ceil(v[0] / v[1])); }],
+  [/일직선 위에/, (q, a) => same(num(a), 180 - N(q)[0])], [/^시계가/, (q, a) => same(num(a), N(q)[0] * 30)], [/^(둔각|예각)은/, (q, a) => { const t = q.q.startsWith('둔각'); assert.deepEqual(q.o.filter((x) => (t ? num(x) > 90 && num(x) < 180 : num(x) < 90)), [a]); }], [/^\d+° [+−]/, (q, a) => { const v = N(q); same(num(a), q.q.includes('+') ? v[0] + v[1] : v[0] - v[1]); }],
+  [/^1 −/, (q, a) => { const x = F(q)[0], r = fr(a); assert.equal(r[1], x[1]); assert.equal(r[0], x[1] - x[0]); }], [/피자를/, (q, a) => { const [x, y] = F(q), r = fr(a); assert.equal(r[1], x[1]); assert.equal(r[0], x[1] - x[0] - y[0]); assert.ok(r[0] > 0); }], [/대분수로/, (q, a) => { const x = F(q)[0], r = fr(a); assert.deepEqual(r, x); }],
+  [/^리본/, (q, a) => { const v = N(q); same(num(a), v[0] - v[1]); assert.ok(num(a) > 0); }], [/^0\.01이/, (q, a) => same(num(a), N(q)[1] / 100)], [/^가장 큰 수는/, (q, a) => same(num(a), Math.max(...q.o.map(num)))], [/의 10배는\?$/, (q, a) => same(num(a), N(q)[0] * 10)], [/의 <span class="fc">/, (q, a) => same(num(a), N(q)[0] / 10)],
+  [/점점 커져요/, (q, a) => { const v = N(q).slice(0, 4); same(num(a), 2 * v[3] - v[2] + (v[3] - 2 * v[2] + v[1])); }], [/^성냥개비/, (q, a) => { const k = N(q); same(num(a), 4 + 3 * (k[k.length - 1] - 1)); }], [/번째 수는/, (q, a) => { const v = N(q); same(num(a), v[0] + (v[1] - v[0]) * (v[4] - 1)); }],
+  [/바로 옆의 각/, (q, a) => same(num(a), 180 - N(q)[0])], [/한 변은\?$/, (q, a) => same(num(a) * { 오: 5, 육: 6, 팔: 8 }[q.q[1]], N(q)[0])], [/평행사변형의 네 변/, (q, a) => { const v = N(q); same(num(a), 2 * (v[0] + v[1])); }], [/변과 꼭짓점/, (q, a) => same(num(a), 2 * { 오: 5, 육: 6, 칠: 7, 팔: 8 }[q.q[0]])],
+  [/두 번째로 큰/, (q, a) => { const v = V(q), s = [...v].sort((x, y) => y - x); assert.equal(a, nm(q)[v.indexOf(s[1])]); }], [/막대의 수를 더하면/, (q, a) => { const v = V(q), l = nm(q), m = [...q.q.matchAll(/‘(.+?)’/g)].map((x) => v[l.indexOf(x[1])]); same(num(a), m[0] + m[1]); }], [/보다 많은 막대는/, (q, a) => { const k = N(q)[0]; same(num(a), V(q).filter((x) => x > k).length); }], [/몇 개를 나타낼까요/, (q, a) => same(num(a), V(q)[nm(q).indexOf(/‘(.+?)’/.exec(q.q)[1])])]
+], hit = new Set();
+const verify = (u, q) => { const m = more.findIndex((x) => x[0].test(q.q)); if (m >= 0 && !(u === 'big' && m === 17)) { hit.add(m); more[m][1](q, q.o[q.a]); } else check[u](q, q.o[q.a]); };
+let n = 0;
+for (const u of Object.keys(unitsOf(11))) for (let i = 0; i < 3000; i++) { const [q] = math(u, [], 1); try { assert.equal(new Set(q.o).size, 4); assert.ok(q.h && !/NaN|undefined/.test(q.q + q.o)); verify(u, q); } catch (e) { console.log(u, q); throw e; } n++; }
+n += grade();
+for (let i = 0; i < 500; i++) { assert.equal(math('mix', ['fra', 'fra'], 5).length, 5); assert.equal(test('fra', [], []).length, 8); }
+// 미취학 아이 카드: 보기 3개가 서로 다르고, 답이 맞고, 최근에 본 낱말은 한참 뒤에 다시 나온다
+{ const all = Object.entries(HAN).flatMap(([c, l]) => l.map((x) => ({ c, w: x[0], p: x[1], k: x[2] }))), of = (p) => all.filter((x) => x.p === p), seen = [];
+  const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'; for (const x of all) assert.equal(CHO[Math.floor((x.w.charCodeAt(0) - 0xAC00) / 588)], x.c, x.w); for (const [c, l] of Object.entries(ABC)) for (const x of l) { assert.equal(x[0][0].toUpperCase(), c); assert.ok(!/^(sh|th|ph|ch|kn|wr)/.test(x[0]), x[0]); }
+  assert.equal(new Set(all.map((x) => x.w)).size, all.length); assert.equal(new Set(all.map((x) => x.p)).size, all.length); for (const [w] of RID) assert.ok(all.some((x) => x.w === w), w); for (const g of SAME) for (const w of g) assert.ok(all.some((x) => x.w === w), w);
+  for (let i = 0; i < 2500; i++) for (const k of ['han', 'word', 'num', 'abc']) { const l = cards(k, i % 3 ? [] : ['hㄱ', 'aB'], seen, [10, 20, 50, 100][i % 4]); assert.ok(l.length >= 5 && l.filter((c) => c.o).length <= 12); for (const c of l) { if (c.use) seen.push(c.use); if (c.mark) seen.push(c.mark); if (!c.o) continue; assert.equal(new Set(c.o.map(String)).size, 3, JSON.stringify(c)); assert.ok(c.a >= 0 && c.a < 3 && !/undefined|NaN/.test(JSON.stringify(c)), JSON.stringify(c)); if (k === 'num' && c.left === 'cnt') assert.equal(c.o[c.a], c.n); if (k === 'han' && c.left === 'ch') c.o.forEach((p, z) => assert.equal(of(p)[0].c === c.ch, z === c.a)); if (c.key === 'wr') { const r = RID.find((x) => x[1] === c.text); assert.equal(c.names[c.a], r[0]); } if (c.key === 'wn') assert.equal(c.o[c.a], c.word.length); } seen.splice(0, Math.max(0, seen.length - 600)); }
+  const s2 = [], got = []; for (let i = 0; i < 14; i++) for (const c of cards('word', [], s2)) if (c.use) { s2.push(c.use); if (c.key === 'wr') got.push(c.use); } assert.equal(new Set(got).size, 28); console.log(`한글 낱말 ${all.length}개, 영어 낱말 ${Object.values(ABC).flat().length + HEAR.length}개, 수수께끼 ${RID.length}개`);
+  for (const g of ['cut', 'shade', 'pair']) for (let d = 0; d < 14; d++) for (let i = 0; i < 60; i++) { const z = make(g, d); if (g === 'pair') { const c = {}; z.cards.forEach((x) => { c[x] = (c[x] || 0) + 1; }); assert.ok(Object.values(c).every((x) => x === 2)); } else { assert.deepEqual([...z.order].sort((a, b) => a - b), z.order.map((_, j) => j)); if (g === 'cut') assert.equal(new Set(z.art.map((x) => x[0])).size, z.c * z.r); else assert.equal(new Set(z.e).size, z.e.length); } } }
+assert.equal(hit.size, more.length, '안 나온 유형: ' + more.filter((x, i) => !hit.has(i)).map((x) => x[0]));
+{ const l = math('mul', [], 5).map((q) => q.q.replace(/[\d,]+/g, '#')); assert.ok(new Set(l).size >= 4, l.join()); }
+console.log(`수학 문제 ${n}개의 답을 다시 계산해 모두 맞음`);

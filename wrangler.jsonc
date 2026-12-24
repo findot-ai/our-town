@@ -1,0 +1,10 @@
+{
+  "name": "family-town",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-01-01",
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "dist" },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // Cloudflare 화면에서 넣은 값을 배포 때 지우지 않는다
+  "keep_vars": true
+}
