@@ -19,8 +19,9 @@ try {
     // 앞 단계를 다 익힌 것으로 만들면 다음 단계가 저절로 열린다
     if (si) { await s.db.query(`insert into town.ink (kid, c, n, good, day) select $1, x, 3, 2, town.today() from unnest($2::text[]) x on conflict on constraint ink_pkey do update set n = 3, good = 2`, [kid, WK[set][2][si - 1][1]]); await again(); await see(pad, `${si + 1}단계 · ${name}`); if (si === 3) await snap(pad, `w-pick-${set}`); }
     await pad.locator(`[data-wg="${set}"]`).click(); await see(pad, `쓰기 · ${name}`);
+    // 모음 ㅜ와 글자 우는 이름이 같다. 모음에는 아래에 예시 낱말이 있다
     for (let i = 0; i < 6; i++) {
-      const z = await pad.locator('.sqr').boundingBox(), t = await pad.evaluate(() => document.querySelector('.ws strong').textContent), w = await pad.locator('.wd').count(), cand = [].concat(...WK[set][2].map((x) => x[1])), { label } = await import('../src/write.js'), ch = cand.find((c) => label({ set, ch: c }) === t);
+      const z = await pad.locator('.sqr').boundingBox(), t = await pad.evaluate(() => document.querySelector('.ws strong').textContent), w = await pad.locator('.wd').count(), cand = [].concat(...WK[set][2].map((x) => x[1])), { label, under } = await import('../src/write.js'), sub = await pad.locator('.ws > b').count(), ch = cand.find((c) => label({ set, ch: c }) === t && (set === 'num' || !sub === !under({ ch: c })));
       if (!i) { const q = line(strokes(w ? ch[0] : ch)[0][0], z); await draw(q.slice(0, Math.floor(q.length / 2))); await snap(pad, `w-${set}${si}-half`); }
       for (const [u, c] of (w ? ch.split('') : [ch]).entries()) { if (u) await pad.waitForFunction((u) => { const l = document.querySelectorAll('.wd i'); return l[u] && l[u].className === 'on'; }, u); for (const p of strokes(c)[0]) await draw(line(p, z)); }
       await pad.locator('.ws .do').waitFor(); await snap(pad, `w-${set}${si}-${i}`); if (await pad.locator('.ws [data-wg]').count()) break; await pad.locator('.ws .do').click();
