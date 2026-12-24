@@ -30,6 +30,8 @@ try {
 
   const go = async () => { o.sent.length = 0; const r = await push({ url: `http://localhost:${P}`, key: 'sb_publishable_test' }, key); return [r, o.sent.map(([u, x]) => [u.split('/').pop(), (u === dad.url ? dad : mom).open(x.body)])]; };
   await home(MOM, 'push_sub', { url: mom.url, p256dh: mom.p256dh, auth: mom.auth }); assert.deepEqual((await rpc(MOM, 'home_state')).push.mine, [mom.url]); await home(MOM, 'push_set', { k: 'wait', on: false });
+  // 밤 9시가 지나 돌려도 하루 요약이 끼어들지 않게 오늘 것은 보낸 것으로 둔다
+  await db.exec("update town.parent set push_day = (now() at time zone 'Asia/Seoul')::date where true");
   await home(DAD, 'task', { kid: kids[0].id, title: '숙제', icon: 'pen', stars: 2, chk: true, days: [0, 1, 2, 3, 4, 5, 6] }); let S = await home(DAD, 'task', { kid: kids[1].id, title: '정리', icon: 'toy', stars: 1, chk: false, days: [0, 1, 2, 3, 4, 5, 6] }); const [hw, tidy] = S.all.map((x) => x.id);
   await pad('done', { task: hw }); await pad('done', { task: tidy }); let [r, m] = await go(); assert.deepEqual(m, [['dad', { title: '첫째가 ‘숙제’ 했어요', body: '확인하면 스티커 2개를 받아요', tag: 'wait첫째', todo: 1 }]]); assert.deepEqual(r, { sent: 1, bad: 0 }); assert.equal((await go())[1].length, 0); ok('확인할 일만 바로, 끈 사람에게는 안 가고, 두 번 안 감');
   await pad('ask', { kid: kids[1].id, title: '수족관' }); [r, m] = await go(); assert.deepEqual(m.map((x) => x[0]).sort(), ['dad', 'mom']); assert.equal(m[0][1].title, '둘째의 새 소원'); assert.equal(m[0][1].todo, 2);
@@ -38,7 +40,7 @@ try {
 
   // 하루 요약: 정한 시각이 지난 사람만, 하루 한 번
   const nowt = (await db.query("select to_char(now() at time zone 'Asia/Seoul', 'HH24:MI') as t, to_char(now() at time zone 'Asia/Seoul' + interval '3 hours', 'HH24:MI') as z")).rows[0]; await pad('study', { kid: kids[1].id, kind: 'han', score: 1, total: 1, miss: [] });
-  await home(MOM, 'push_set', { at: nowt.z }); await home(DAD, 'push_set', { at: nowt.t }); [r, m] = await go(); assert.deepEqual(m.map((x) => [x[0], x[1].title, x[1].body]), [['dad', '오늘 하루', '첫째: 할 일 1/1, 순서 1번\n둘째: 할 일 1/1, 배우기 1과목']]); assert.equal((await go())[1].length, 0); ok('하루 요약은 정한 시각에 한 번');
+  await home(MOM, 'push_set', { at: nowt.z > nowt.t ? nowt.z : '23:59' }); await home(DAD, 'push_set', { at: nowt.t }); [r, m] = await go(); assert.deepEqual(m.map((x) => [x[0], x[1].title, x[1].body]), [['dad', '오늘 하루', '첫째: 할 일 1/1, 순서 1번\n둘째: 할 일 1/1, 배우기 1과목']]); assert.equal((await go())[1].length, 0); ok('하루 요약은 정한 시각에 한 번');
 
   o.code = 500; await pad('ask', { kid: kids[0].id, title: '캠핑' }); [r] = await go(); assert.deepEqual(r, { sent: 0, bad: 2 }); assert.equal((await go())[1].length, 0); o.code = 201; await db.exec("update town.note set lease = now() - interval '1 second'"); [r] = await go(); assert.equal(r.sent, 2);
   o.code = 410; await pad('ask', { kid: kids[0].id, title: '기차' }); await go(); o.code = 201; assert.equal((await rpc(DAD, 'home_state')).push.mine.length, 0); await pad('ask', { kid: kids[0].id, title: '자전거' }); assert.equal((await db.query('select count(*)::int as c from town.note')).rows[0].c, 0); ok('실패하면 다시 보내고, 사라진 폰은 지우고, 켠 폰이 없으면 쌓지 않음');

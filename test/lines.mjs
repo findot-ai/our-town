@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { DAD } from './db.mjs';
 import { click, see, serve, tab } from './server.mjs';
-const P = 4390, s = await serve(P), { rpc, b, watch, snap, errs, over } = s;
+const P = Number(process.env.PT) || 4390, s = await serve(P), { rpc, b, watch, snap, errs, over } = s;
 let n = 0; const ok = (t) => { n++; console.log('통과:', t); };
 try {
   const { code, kids } = await rpc(DAD, 'home_act', { p_do: 'code', p: {} }), { token } = await rpc(null, 'pad_pair', { p_code: code });

@@ -387,7 +387,7 @@ function join(a, b) {
 }
 function dotTo(x, y) {
   const r = $('.sqr').getBoundingClientRect(), n = DOT[Z.d][3].length;
-  if (!dot(Z, x - r.left, y - r.top, r.width)) return;
+  if (!dot(Z, x - r.left, y - r.top, r.width)) return drawDone($('[data-zl="done"]'), Z, x - r.left, y - r.top);
   drawDone($('[data-zl="done"]'), Z);
   $$('[data-zp]').forEach((b, i) => { b.className = i < Z.at ? 'on' : i === Z.at || (Z.at === n && !i) ? 'nw' : ''; });
   if (Z.at > n) { lz = null; ding(); return zEnd(); }
@@ -400,27 +400,47 @@ function traceTo(x, y) {
   lz = null; ding(); if (Z.r === 2) return zEnd();
   const z = Z; say('도착!'); zt = setTimeout(() => { if (Z === z) { z.r++; z.at = 0; render(); } }, 900);
 }
+// 닿아 있는 손가락마다 마지막 자리를 기억한다. 손바닥이 먼저 닿아 있어도 다른 손가락으로 그을 수 있다
+const each = (l, f) => { for (let i = 0; i < l.length; i++) f(l[i]); };
+const lineTo = (x, y) => (Z.g === 'write' ? wTo : Z.g === 'dots' ? dotTo : traceTo)(x, y);
+// 낡은 아이패드는 손가락 자리를 띄엄띄엄 알려 준다. 사이를 잘게 나누어 지나간 것으로 본다
+function glide(a, x, y) {
+  const n = Math.max(1, Math.ceil(Math.sqrt(Math.pow(x - a[0], 2) + Math.pow(y - a[1], 2)) / 14));
+  for (let i = 1; i <= n && lz; i++) lineTo(a[0] + (x - a[0]) * i / n, a[1] + (y - a[1]) * i / n);
+}
+const idle = () => !Z || !LG[Z.g] || Z.end || Z.ok || (Z.g === 'trace' && Z.at === 159);
 document.addEventListener('touchstart', (e) => {
-  lz = null; if (!Z || !LG[Z.g] || Z.end || Z.ok || e.touches.length !== 1 || !e.target.closest('.zl')) return;
-  const t = e.changedTouches[0], b = e.target.closest('[data-zn]');
-  if (Z.g === 'link') { if (b && b.className !== 'got') lz = { n: b.getAttribute('data-zn'), x: t.clientX, y: t.clientY, on: false }; return; }
-  if (Z.g === 'write' && !e.target.closest('.sqr')) return;
-  lz = { on: true }; if (Z.g === 'write') { Z.tries++; wTo(t.clientX, t.clientY); } else if (Z.g === 'dots') dotTo(t.clientX, t.clientY); else traceTo(t.clientX, t.clientY);
+  if (e.touches.length === 1) lz = null;
+  if (idle()) return;
+  each(e.changedTouches, (t) => {
+    if (idle() || !t.target.closest || !t.target.closest('.zl')) return;
+    const x = t.clientX, y = t.clientY;
+    if (Z.g === 'link') { const b = t.target.closest('[data-zn]'); if (b && b.className !== 'got' && !(lz && lz.on)) lz = { id: t.identifier, n: b.getAttribute('data-zn'), x, y, on: false }; return; }
+    if (Z.g === 'write' && !t.target.closest('.sqr')) return;
+    if (!lz) lz = { on: true, p: {} };
+    lz.p[t.identifier] = [x, y]; if (Z.g === 'write') Z.tries++; lineTo(x, y);
+  });
 });
 document.addEventListener('touchmove', (e) => {
   if (!lz || !Z) return;
-  const t = e.changedTouches[0];
-  if (Z.g === 'write') return wTo(t.clientX, t.clientY);
-  if (Z.g === 'dots') return dotTo(t.clientX, t.clientY);
-  if (Z.g === 'trace') return Z.at < 159 && traceTo(t.clientX, t.clientY);
-  if (!lz.on && Math.abs(t.clientX - lz.x) + Math.abs(t.clientY - lz.y) < 12) return;
-  const o = box(); lz.on = true; paintLinks(t.clientX - o.left, t.clientY - o.top);
-});
+  if (lz.on) e.preventDefault();
+  each(e.changedTouches, (t) => {
+    if (!lz) return;
+    const x = t.clientX, y = t.clientY;
+    if (Z.g !== 'link') { const a = lz.p[t.identifier]; if (a) { lz.p[t.identifier] = [x, y]; glide(a, x, y); } return; }
+    if (t.identifier !== lz.id || (!lz.on && Math.abs(x - lz.x) + Math.abs(y - lz.y) < 12)) return;
+    const o = box(); lz.on = true; e.preventDefault(); paintLinks(x - o.left, y - o.top);
+  });
+}, { passive: false });
 document.addEventListener('touchend', (e) => {
-  const d = lz; lz = null; if (!d || !d.on || !Z) return;
-  e.preventDefault(); if (Z.g !== 'link') return;
-  const t = e.changedTouches[0], b = $$('[data-zn]').filter((c) => { const q = c.getBoundingClientRect(); return t.clientX >= q.left - 20 && t.clientX <= q.right + 20 && t.clientY >= q.top - 8 && t.clientY <= q.bottom + 8; })[0];
-  if (b && b.className !== 'got' && b.getAttribute('data-zn')[0] !== d.n[0]) join(d.n, b.getAttribute('data-zn')); else { Z.sel = -1; render(true); }
+  const d = lz; if (!d || !Z) { lz = null; return; }
+  if (Z.g !== 'link') { e.preventDefault(); each(e.changedTouches, (t) => { delete d.p[t.identifier]; }); if (!Object.keys(d.p).length) { lz = null; paintLines(); } return; }
+  each(e.changedTouches, (t) => {
+    if (t.identifier !== d.id) return;
+    lz = null; if (!d.on) return;
+    e.preventDefault(); const b = $$('[data-zn]').filter((c) => { const q = c.getBoundingClientRect(); return t.clientX >= q.left - 20 && t.clientX <= q.right + 20 && t.clientY >= q.top - 8 && t.clientY <= q.bottom + 8; })[0];
+    if (b && b.className !== 'got' && b.getAttribute('data-zn')[0] !== d.n[0]) join(d.n, b.getAttribute('data-zn')); else { Z.sel = -1; render(true); }
+  });
 }, { passive: false });
 document.addEventListener('touchcancel', () => { if (lz) { lz = null; render(true); } });
 // 손가락으로 끌기. 조금만 움직이면 누른 것으로 본다(누르고 자리를 눌러도 된다)
@@ -625,6 +645,8 @@ function render(force) {
   const inp = $('#wi'), typed = inp ? inp.value : '', ik = inp && inp.getAttribute('data-k');
   if (!force && inp && document.activeElement === inp) return;
   drawn = key;
+  // 오래된 아이패드는 버린 캔버스의 메모리를 늦게 돌려줘 새 그림이 비어 보일 수 있다. 바로 비운다
+  $$('#app canvas').forEach((c) => { c.width = c.height = 0; });
   if (!tok) return pairing();
   if (!S) { $('#app').innerHTML = `<div class="full"><b>불러오는 중</b></div>`; return; }
   if (S.run) { $('#app').innerHTML = running(); paint(); tick(); return; }

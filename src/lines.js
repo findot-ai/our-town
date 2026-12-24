@@ -59,16 +59,18 @@ export function dot(z, x, y, S0) {
   if (z.at <= p.length && Math.pow(q[0] * S0 - x, 2) + Math.pow(q[1] * S0 - y, 2) < 46 * 46) { z.at++; return true; }
   return false;
 }
-const px = (c) => { const W = c.clientWidth, H = c.clientHeight, g = c.getContext('2d'); c.width = W * 2; c.height = H * 2; g.scale(2, 2); g.lineCap = g.lineJoin = 'round'; return [g, W, H]; };
+const px = (c) => { const W = c.clientWidth, H = c.clientHeight, g = c.getContext('2d'); if (c.width !== W * 2 || c.height !== H * 2) { c.width = W * 2; c.height = H * 2; } g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(2, 0, 0, 2, 0, 0); g.setLineDash([]); g.lineCap = g.lineJoin = 'round'; return [g, W, H]; };
 const path = (g, p, W, H, a, b) => { g.beginPath(); for (let i = a; i <= b; i++) g[i > a ? 'lineTo' : 'moveTo'](p[i][0] * W, p[i][1] * H); };
 export function drawRoad(c, z) {
   const q = px(c), g = q[0], p = z.roads[z.r].p, n = p.length - 1;
   path(g, p, q[1], q[2], 0, n); g.lineWidth = z.w; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 5; g.setLineDash([2, 18]); g.strokeStyle = '#8fb3c5'; g.stroke();
 }
-export function drawDone(c, z) {
+export function drawDone(c, z, x, y) {
   const q = px(c), g = q[0], W = q[1], H = q[2];
   if (z.g === 'trace') { path(g, z.roads[z.r].p, W, H, 0, z.at); g.lineWidth = z.w * .42; g.strokeStyle = '#ffc31f'; g.stroke(); return; }
   const p = DOT[z.d][3], n = Math.min(z.at, p.length + 1), l = p.concat([p[0]]);
+  // 다음 점에 닿기 전에도 손가락까지 선을 보여 준다
+  if (n > 0 && n <= p.length && x !== undefined) { g.beginPath(); g.moveTo(l[n - 1][0] * W, l[n - 1][1] * H); g.lineTo(x, y); g.lineWidth = 11; g.strokeStyle = '#ffc31f'; g.stroke(); }
   if (n > 0) { path(g, l, W, H, 0, n - 1); if (n > p.length) { g.fillStyle = DOT[z.d][1]; g.fill(); } g.lineWidth = 11; g.strokeStyle = '#14304a'; g.stroke(); }
 }
 // 따라 쓰기 바탕: 회색 글자, 지금 쓸 획의 점선, 쓰기 시작하는 곳과 방향
