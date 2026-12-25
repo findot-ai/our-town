@@ -11,6 +11,16 @@
 
 처음 설치는 [설치 매뉴얼](install.md)을 본다. 단계별 SQL을 고치면 `npm run sql`로 `db/install.sql`을 다시 만든다.
 
+## 폴더
+```text
+src/       아이패드 화면(pad.js)과 부모 폰 화면(phone.js), 그림과 문제를 만드는 코드
+lessons/   영어 신문과 독해 글
+db/        데이터베이스를 만드는 SQL. 처음 설치는 install.sql 하나면 됩니다
+worker/    Cloudflare에서 도는 코드(캘린더, 알림)
+test/      눌러 보고 확인하는 시험
+docs/      매뉴얼
+```
+
 ## 규칙
 - 표는 밖에서 직접 읽거나 쓸 수 없다. `pad_*`, `home_*`, `push_*` 함수 9개만 열려 있고, 함수가 등록된 부모, 등록된 아이패드, 알림 열쇠를 가진 Worker인지 확인한다.
 - 스티커 개수는 `town.star` 기록의 합이다. 같은 할 일은 하루에 한 번만 적립된다.
@@ -40,4 +50,4 @@
 - iOS 12에 없는 것(flex `gap`, `replaceAll` 같은 최신 기능)은 `scripts/check.mjs`가 막는다.
 - `main`에 올리면 Cloudflare가 바로 배포한다.
 - 체험판: `npm run demo`가 `dist-demo`를 만든다. 서버 없이 브라우저 안의 Postgres(PGlite)에 `db/install.sql`을 그대로 넣고 가짜 가족으로 연다. 새로 고치면 처음으로 돌아가고, 밖으로 나가는 요청은 없다. 시험은 `node test/demo.mjs`.
-- 매뉴얼 화면: `npm run demo` 뒤에 `node scripts/shots.mjs`는 그림을, `node scripts/film.mjs`는 영상을 다시 찍는다(ffmpeg 필요). 자막은 `scripts/film.json`. 가짜 가족만 나온다.
+- 매뉴얼 화면: `npm run demo` 뒤에 `node scripts/shots.mjs`는 그림을, `node scripts/film.mjs`는 영상을 다시 찍는다(ffmpeg 필요). 자막은 `scripts/film.json`. 구조 그림은 `node scripts/how.mjs`. README의 `reel.gif`와 `setup.gif`는 같은 이름의 mp4를 ffmpeg로 줄인 것이다(GitHub는 저장소의 mp4를 문서 안에서 재생하지 않는다). 가짜 가족만 나온다.
