@@ -3,6 +3,8 @@ import { FLAKES, gift, LIGHTS, LOOK, SNOW, hat } from './season.js';
 import { COUNT, card as isCard, UNITS, again, ask, keep, cards, letter, math, test, subs } from './learn.js';
 import { MAX, count, friend, friendV, places, wander } from './friends.js';
 import { DOT, dot, drawDone, drawInk, drawLinks, drawPen, drawRoad, trace } from './lines.js';
+import { ORDER } from './more.js';
+import { WHEEL, daily, slice, turn, wheel } from './play.js';
 import { WK, label, load as ink, makeWrite, pic, stageOf, told, under, word } from './write.js';
 import { PZ, SCENE, drawScene, drawShade, make } from './puzzle.js';
 import { NAME, icon, link as sky7, read as readSky, wet } from './weather.js';
@@ -14,7 +16,7 @@ const mem = {
   get(k) { try { return localStorage.getItem('town.' + k) || ''; } catch (e) { return ''; } },
   set(k, v) { try { localStorage.setItem('town.' + k, v); } catch (e) { /* 저장 공간 없음 */ } }
 };
-let cfg = {}, tok = mem.get('token'), S = null, rt = null, room = '', view = 'home', kid = 0, page = 0, who = 0, wait = false, num = '', mode = '', pick = 0, sel = '', shop = 0, mt = '', ps = null, np = 0, stop = false;
+let cfg = {}, tok = mem.get('token'), S = null, rt = null, room = '', view = 'home', kid = 0, page = 0, who = 0, wait = false, num = '', mode = '', pick = 0, sel = '', shop = 0, G = null, spin = 0, gt = 0, mt = '', ps = null, np = 0, stop = false;
 let off = Number(mem.get('off')) || 0; // 서버 시계와의 차이(초)
 try { S = JSON.parse(mem.get('state')); } catch (e) { S = null; }
 if (!tok || (S && !S.flow)) S = null; // 예전 모양으로 저장된 내용은 버린다
@@ -95,7 +97,18 @@ ${pages > 1 ? `<div class="pg"><button data-pg="-1" ${page ? '' : 'disabled'}>�
     const k = K(), l = level(k);
     if (!k.tribe) return V.tribe();
     return `<div class="town" style="${grad(k)}"><div class="sky">${sky(k.tribe)}${S.season ? SNOW : ''}</div><div class="top">${seg(S.kids.map((x) => x.name), kid, 'kid')}<span class="r"><span class="have n">${tk(k)}</span><button class="w" data-v="tribe">종족 바꾸기</button></span></div>${scene(kid, mode ? 'xl up' : 'xl')}
-${mode ? panel(k) : `<div class="lv"><span class="r"><b>${l.n ? `Lv.${l.n} ${rank(k)}` : '이제 막 시작했어요'}</b><span>${openable(k) ? `<button class="go gf" data-gift="${k.id}">선물 열기</button>` : ''}<button class="go" data-m="shop">건물 짓기</button></span></span>${bar(l.to ? (k.total - l.from) / (l.to - l.from) : 1)}<small>${k.grow ? `${T(k).tk} ${k.grow - k.total}개를 더 모으면 땅이 넓어져요` : l.to ? `다음 레벨까지 ${T(k).tk} ${l.to - k.total}개` : '마을이 끝까지 자랐어요'} · 지금까지 ${k.total}개 · 친구 ${count(k)}마리</small></div>`}</div>`;
+${mode ? panel(k) : `<div class="lv"><span class="r"><b>${l.n ? `Lv.${l.n} ${rank(k)}` : '이제 막 시작했어요'}</b><span>${openable(k) ? `<button class="go gf" data-gift="${k.id}">선물 열기</button>` : ''}${can(k) ? `<button class="go pb" data-v="play">오늘의 놀이${more(k) ? ` ${more(k)}` : ''}</button>` : ''}<button class="go" data-m="shop">건물 짓기</button></span></span>${bar(l.to ? (k.total - l.from) / (l.to - l.from) : 1)}<small>${k.grow ? `${T(k).tk} ${k.grow - k.total}개를 더 모으면 땅이 넓어져요` : l.to ? `다음 레벨까지 ${T(k).tk} ${l.to - k.total}개` : '마을이 끝까지 자랐어요'} · 지금까지 ${k.total}개 · 친구 ${count(k)}마리</small></div>`}</div>`;
+  },
+  play() {
+    const k = K(), p = k.play, t = T(k).tk, l = left(k), n = has(S, 'learn') ? subs(k).filter((x) => !L().today[x]).length : 0;
+    if (G && G.k === 'quiz') return quizDay();
+    if (G) return roulette();
+    const card = (e, h, s, b) => `<div><h2>${h}</h2><span class="em">${e}</span><p>${s}</p>${b}</div>`, sum = (a) => a.reduce((x, y) => x + y, 0);
+    return `<div class="top">${seg(S.kids.map((x) => x.name), kid, 'kid')}<span class="r"><span class="n big">${tk(k)}</span><button class="w" data-v="town">마을로</button></span></div>
+<div class="pl">${card('💡', '오늘의 퀴즈', '세 문제를 풀어요. 한 번에 맞힌 만큼 받아요', p.quiz ? `<span class="ok">${p.quiz}개 받았어요</span>` : '<button class="do" data-py="quiz">퀴즈 풀기</button>')}
+${card('🎡', '오늘의 룰렛', p.all ? '할 일을 다 해서 두 번 돌릴 수 있어요' : '하루 한 번. 할 일을 다 하면 한 번 더!', p.left ? `<button class="do" data-py="spin">룰렛 돌리기${p.left > 1 ? ' 2번' : ''}</button>` : `<span class="ok">${sum(p.spin)}개 받았어요</span>`)}
+${l || !n ? card('✅', '할 일', l ? `${l}개가 남았어요` : '오늘 할 일이 끝났어요', l ? '<button class="do" data-v="todo">하러 가기</button>' : '<span class="ok">다 했어요</span>') : card('📖', '배우기', `과목마다 1개씩, ${n}개를 더 받을 수 있어요`, '<button class="do" data-v="learn">하러 가기</button>')}</div>
+<p class="pn">놀이로 받은 ${t}${josa(t)} 마을을 지을 때 써요. 소원은 할 일과 배우기로 채워요.</p>`;
   },
   tribe() {
     const k = K();
@@ -117,6 +130,54 @@ ${!m ? `<div class="mb none"><span><b>오늘은 약속이 없어요</b><small>${
 <div class="lg"><b>지난 약속</b>${log.length ? log.map((x) => { const t = ppl(x.who).map((p) => x.notes[p.id]).filter(Boolean).join(', '); return `<span><b>${esc(x.title)}</b><small>${x.day === S.day ? '오늘' : x.day.split('-').slice(1).map(Number).join('/')}${t ? ' · ' + esc(t) : ''}</small></span>`; }).join('') : '<small>함께한 약속이 여기에 쌓여요</small>'}</div>`;
   }
 };
+
+/* 오늘의 놀이. G가 있으면 하는 중. 답은 여기서 보고, 하루 한 번과 룰렛 결과는 서버가 정한다 */
+const can = (k) => has(S, 'play') && !!k.play;
+const more = (k) => (k.play.quiz ? 0 : 1) + k.play.left;
+const josa = (w) => ((w.charCodeAt(w.length - 1) - 44032) % 28 ? '은' : '는');
+const loud = () => K().lv < 10;
+const saySum = () => { const q = G.l[G.i]; say(`${q.q} ${q.o.map((x) => x.t).join(', ')}`); };
+function play(w) {
+  const k = K();
+  G = w === 'quiz' ? { k: w, l: daily(S.day, kid, k.lv), i: 0, good: 0, bad: [], ok: false } : { k: w, n: 0 };
+  hush(); render(); if (w === 'quiz' && loud()) saySum();
+}
+const leave = () => { clearTimeout(gt); spin = 0; G = null; };
+function quizDay() {
+  const k = K(), q = G.l[G.i], back = '<button class="cl" data-py="out">그만하기</button>';
+  if (G.end) return `<div class="rs"><h1>오늘의 퀴즈 끝!</h1><p>세 문제 중 <b>${G.good}개</b>를 한 번에 맞혔어요</p><p>${T(k).tk} ${k.play.quiz}개를 받았어요</p><button class="do" data-py="out">좋아요!</button></div>`;
+  return `<div class="top"><b class="ti">오늘의 퀴즈</b><div class="dt">${G.l.map((x, i) => `<i class="${i < G.i || (G.ok && i === G.i) ? 'on' : i === G.i ? 'nw' : ''}"></i>`).join('')}</div>${loud() ? '<button class="cl" data-py="say">문제 듣기</button>' : ''}${back}</div>
+<div class="py"><h2>${q.q}</h2><div class="o3">${q.o.map((o, i) => `<button data-pa="${i}" class="${o.e ? '' : 'tx0'} ${G.ok && o.r ? 'yes' : G.bad.indexOf(i) >= 0 ? 'no' : ''}">${o.e ? `<span class="em">${o.e}</span>` : ''}${o.t}</button>`).join('')}</div><div class="pf"><p>${G.ok ? q.h : G.bad.length ? '다시 골라 볼까요?' : ''}</p>${G.ok ? `<button class="do" data-py="next">${G.i < 2 ? '다음' : '끝내기'}</button>` : ''}</div></div>`;
+}
+function reply(i) {
+  const q = G.l[G.i];
+  if (G.ok || G.bad.indexOf(i) >= 0) return;
+  if (!q.o[i].r) { G.bad.push(i); render(); if (loud()) say('다시 골라 볼까?'); return; }
+  if (!G.bad.length) G.good++;
+  G.ok = true; ding(); render(); if (loud()) say(`맞았어! ${q.h}`);
+}
+function nextQ() {
+  if (G.i < 2) { G.i++; G.bad = []; G.ok = false; render(); if (loud()) saySum(); return; }
+  act('quiz', { kid: K().id, good: G.good }, () => { if (G) G.end = true; });
+}
+function roulette() {
+  const k = K(), t = T(k).tk, busy = spin === 1, won = G.n && !busy;
+  return `<div class="top"><b class="ti">오늘의 룰렛</b><button class="cl" data-py="out" ${busy ? 'disabled' : ''}>다른 놀이</button></div>
+<div class="wh"><div class="wr"><div class="rot still" style="-webkit-transform:rotate(${G.n ? G.deg : 0}deg);transform:rotate(${G.n ? G.deg : 0}deg)">${wheel(T(k))}</div><svg class="pt" viewBox="0 0 64 64"><path d="M8 6h48L32 60z" fill="#14304a" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></div>
+<div class="wt2">${busy ? '<h1>두근두근!</h1><p>어디에서 멈출까요?</p>' : won ? `<h1>${t} ${G.n}개!</h1><p>${k.play.left ? '한 번 더 돌릴 수 있어요' : k.play.all ? '내일 또 만나요' : '할 일을 다 하면 한 번 더 돌려요'}</p>` : `<h1>무엇이 나올까요?</h1><p>빈칸은 없어요. ${t} 1개부터 5개까지!</p>`}
+${busy || k.play.left ? `<button class="do" data-py="go" ${busy ? 'disabled' : ''}>${won ? '한 번 더!' : '돌리기'}</button>` : ''}${won ? '<button class="cl" data-v="town">마을로 가기</button>' : ''}</div></div>`;
+}
+function roll() {
+  const k = K();
+  act('spin', { kid: k.id, c: k.play.spin.length }, (r) => {
+    const n = r.kids.filter((x) => x.id === k.id)[0].play.spin.slice(-1)[0], from = G.n ? G.deg % 360 : 0;
+    // 화면을 한 번만 바꿔 두고 도는 동안에는 다시 그리지 않는다
+    G.n = n; G.deg = from; spin = 1; render(true);
+    const e = $('.rot'); G.deg = turn(slice(n, Math.random()), Math.random());
+    setTimeout(() => { e.className = 'rot'; e.style.webkitTransform = e.style.transform = `rotate(${G ? G.deg : 0}deg)`; }, 60);
+    gt = setTimeout(() => { spin = 0; ding(); render(true); say(`${T(K()).tk} ${n}개!`); }, 4400);
+  });
+}
 
 /* 가족 캘린더와 날씨. C는 일정, W는 날씨, cd는 고른 날 */
 let C = JSON.parse(mem.get('cal') || 'null'), W = JSON.parse(mem.get('sky') || 'null'), cd = 0, seen = '', calBad = false;
@@ -560,7 +621,7 @@ function bell() {
   if (rang.slice(0, 10) !== n.day) rang = n.day;
   // 순서는 시작 시각부터 30분 안에 한 번 저절로 연다. 배우는 중이거나 우산 화면이면 끝난 뒤에
   const fs = slot(), fd = fs && n.min - mins(S.flow[fs].at), fk = `|f${fs}${fs && S.flow[fs].at}`;
-  if (fs && fd >= 0 && fd < 30 && !Q && !Z && !rainy() && !flowEnd(fs) && rang.indexOf(fk) < 0) { wake(); rang += fk; mem.set('rang', rang); view = 'flow'; mode = ''; $('#win').style.display = 'none'; ding(); render(); say(`${FN[fs]}를 시작해요. ${flowSay(fs)}`); }
+  if (fs && fd >= 0 && fd < 30 && !Q && !Z && !G && !rainy() && !flowEnd(fs) && rang.indexOf(fk) < 0) { wake(); rang += fk; mem.set('rang', rang); view = 'flow'; mode = ''; $('#win').style.display = 'none'; ding(); render(); say(`${FN[fs]}를 시작해요. ${flowSay(fs)}`); }
   today().filter((m) => !m.done).forEach((m) => {
     const d = n.min - mins(m.start), key = `|${d < 0 ? 'a' : 'b'}${m.id}${m.start}`;
     if (d < -10 || d >= 30 || rang.indexOf(key) >= 0) return;
@@ -573,12 +634,14 @@ function bell() {
 /* 짓기: 가게에서 고르고 → 빈 칸을 누른다. 지은 건물을 누르면 높이거나 옮긴다 */
 const isFree = (k) => (x, y) => x >= 0 && y >= 0 && x < k.land && y < k.land && !(x === k.land - 1 && y === k.land - 1) && !k.builds.some((b) => b.x === x && b.y === y);
 const chosen = (k) => k.builds.filter((b) => b.id === sel)[0];
+// DB가 아직 예전이면 값이 있는 건물만 판다
+const goods = (k) => ORDER[k.big ? 5 : 3].filter((i) => i < S.prices.length);
 function panel(k) {
   const t = T(k), b = chosen(k), X = '<button class="cl" data-m="">닫기</button>';
   if (mode === 'put' || mode === 'move') return `<div class="lv ask"><canvas class="ic" data-md="${mode === 'put' ? pick + ',1' : b.i + ',' + b.l}"></canvas><b>${mode === 'put' ? `${t.bld[pick]}, 어디에 지을까?` : '어디로 옮길까?'}<small>빛나는 칸을 눌러요</small></b><button class="cl" data-m="${mode === 'put' ? 'shop' : 'sel'}">뒤로</button></div>`;
   if (mode === 'sel') { const c = S.prices[b.i][b.l]; return `<div class="lv ask"><canvas class="ic" data-md="${b.i},${b.l}"></canvas><b>${t.bld[b.i]}<small>${b.l}단계${b.l < 3 ? '' : ' · 다 자랐어요'}</small></b>${b.l < 3 ? `<button class="go" data-up="1" ${k.bal < c ? 'disabled' : ''}>높이기 ${tk(k, c)}</button>` : ''}<button class="cl" data-m="move">옮기기</button>${X}</div>`; }
-  const per = k.big ? 5 : 3, list = [0, 1, 2, 3, 4].slice(shop * per, shop * per + per);
-  return `<div class="lv sh">${list.map((i) => { const c = S.prices[i][0], no = k.bal < c; return `<button data-buy="${i}" class="${no ? 'no' : ''}"><canvas class="ic" data-md="${i},1"></canvas><b>${t.bld[i]}</b><span class="n">${no ? `${c - k.bal}개 더 모아요` : tk(k, c)}</span></button>`; }).join('')}<span class="sd">${per < 5 ? `<button class="cl" data-sh="1">${shop ? '앞의 건물' : '다른 건물'}</button>` : ''}${X}</span></div>`;
+  const per = k.big ? 5 : 3, all = goods(k), pages = Math.ceil(all.length / per), list = all.slice(shop * per, shop * per + per);
+  return `<div class="lv sh">${list.map((i) => { const c = S.prices[i][0], no = k.bal < c; return `<button data-buy="${i}" class="${no ? 'no' : ''}"><canvas class="ic" data-md="${i},1"></canvas><b>${t.bld[i]}</b><span class="n">${no ? `${c - k.bal}개 더 모아요` : tk(k, c)}</span></button>`; }).join('')}<span class="sd">${pages > 1 ? `<button class="cl" data-sh="1">다른 건물<br><small>${shop + 1} / ${pages}</small></button>` : ''}${X}</span></div>`;
 }
 let geo = null;
 /* 시즌 선물과 트리: 빈 칸에 놓고, 지을 칸을 고르는 동안에는 치운다 */
@@ -640,8 +703,8 @@ let drawn = '';
 function render(force) {
   // 바뀐 것이 없으면 다시 그리지 않는다. 글을 적는 중에도 건드리지 않는다
   if (mode && (view !== 'town' || !S || ((mode === 'sel' || mode === 'move') && !chosen(K())))) mode = '';
-  const key = JSON.stringify([S, view, kid, page, who, tok, num, mode, pick, sel, shop, mt, ps, np, stop, over(), Q, LS, C, W && [W.got, hour()], cd, calBad, rainy(), umb, slot(), Z]);
-  if (!force && key === drawn || (zd && zd.on) || (lz && lz.on)) return;
+  const key = JSON.stringify([S, view, kid, page, who, tok, num, mode, pick, sel, shop, mt, ps, np, stop, over(), Q, G, LS, C, W && [W.got, hour()], cd, calBad, rainy(), umb, slot(), Z]);
+  if (!force && key === drawn || (zd && zd.on) || (lz && lz.on) || (spin && !force)) return;
   const inp = $('#wi'), typed = inp ? inp.value : '', ik = inp && inp.getAttribute('data-k');
   if (!force && inp && document.activeElement === inp) return;
   drawn = key;
@@ -653,7 +716,8 @@ function render(force) {
   const um = rainy();
   if (um) { $('#app').innerHTML = umbrella(um); paint(); return; }
   if ((view === 'flow' && !slot()) || !has(S, view)) view = 'home';
-  const v = view === 'tribe' ? 'town' : view === 'flow' ? 'home' : view;
+  if (view === 'play' && !can(K())) view = 'town';
+  const v = view === 'tribe' || view === 'play' ? 'town' : view === 'flow' ? 'home' : view;
   $('#app').innerHTML = `<nav>${tabs().map(([a, b]) => `<button data-v="${a}" class="${v === a ? 'on' : ''}">${ICO[a]}${b}</button>`).join('')}</nav><main class="${view === 'town' && !K().tribe ? 'tribe' : view}">${V[view]()}</main>`;
   if (inp && $('#wi') && $('#wi').getAttribute('data-k') === ik) $('#wi').value = typed;
   paint();
@@ -686,9 +750,10 @@ function take(n) {
   const got = [];
   n.kids.forEach((k) => {
     const b = o.kids.filter((x) => x.id === k.id)[0];
-    if (!b || k.total <= b.total) return;
+    if (!b || k.total <= b.total || (G && G.k === 'spin' && n.kids.indexOf(k) === kid)) return;
+    const again = can(k) && k.play.all && b.play && !b.play.all;
     const up = level(k).n > level(b).n, wide = k.land > b.land && k.tribe === b.tribe;
-    got.push([up ? `${k.name} Lv.${level(k).n} ${rank(k)}! 땅이 넓어졌어요` : `${T(k).hi} ${k.name} ${T(k).tk} ${k.total - b.total}개!${wide ? ' 땅이 넓어졌어요' : ''}`, up ? `${k.name} Lv.${level(k).n}!` : `${k.name} ${T(k).tk} ${k.total - b.total}개!`]);
+    got.push([up ? `${k.name} Lv.${level(k).n} ${rank(k)}! 땅이 넓어졌어요` : `${T(k).hi} ${k.name} ${T(k).tk} ${k.total - b.total}개!${again ? ' 룰렛 한 번 더!' : wide ? ' 땅이 넓어졌어요' : ''}`, up ? `${k.name} Lv.${level(k).n}!` : `${k.name} ${T(k).tk} ${k.total - b.total}개!`]);
     $$('.pet').forEach((p) => { p.className = 'pet hop'; setTimeout(() => { p.className = 'pet'; }, 1300); });
   });
   if (got.length) { ding(); toast(got.length > 1 ? got.map((x) => x[1]).join(' · ') : got[0][0]); }
@@ -721,11 +786,11 @@ function act(d, p, then) {
   rpc(cfg, 'pad_act', { p_token: tok, p_do: d, p }).then((r) => {
     wait = false;
     if (r.err) return fail(r);
-    if (then) then();
+    if (then) then(r);
     take(r);
     if (rt) rt.send('changed');
     // 부모 폰 알림. 실패해도 5분 안에 서버가 다시 보낸다
-    if (['tribe', 'build', 'move', 'up', 'note', 'back'].indexOf(d) < 0) fetch('/push', { method: 'POST' }).catch(() => {});
+    if (['tribe', 'build', 'move', 'up', 'note', 'back', 'quiz', 'spin'].indexOf(d) < 0) fetch('/push', { method: 'POST' }).catch(() => {});
   });
 }
 function link() {
@@ -743,14 +808,16 @@ document.addEventListener('click', (e) => {
   if (b.disabled) return;
   const a = (n) => b.getAttribute('data-' + n);
   if (b.id === 'dark') return wake();
-  if (a('v')) { view = a('v'); page = 0; cd = 0; mode = ''; shop = 0; if (Q && Q.end) Q = null; Z = null; mt = ''; ps = null; np = 0; hush(); render(); if (view === 'todo') hello(); if (view === 'learn') fetchLessons(); if (view === 'cal' && Date.now() - calAt > 6e4) { calAt = 0; gather(); } }
+  if (a('v')) { leave(); view = a('v'); page = 0; cd = 0; mode = ''; shop = 0; if (Q && Q.end) Q = null; Z = null; mt = ''; ps = null; np = 0; hush(); render(); if (view === 'todo') hello(); if (view === 'learn') fetchLessons(); if (view === 'cal' && Date.now() - calAt > 6e4) { calAt = 0; gather(); } }
   else if (a('go')) { kid = Number(a('go')); page = 0; view = K().tribe ? 'todo' : 'tribe'; render(); hello(); }
-  else if (a('kid')) { kid = Number(a('kid')); page = 0; mode = ''; shop = 0; if (Q) Q = null; if (view === 'learn') fetchLessons(); hush(); render(); hello(); }
+  else if (a('kid')) { leave(); kid = Number(a('kid')); page = 0; mode = ''; shop = 0; if (Q) Q = null; if (view === 'learn') fetchLessons(); hush(); render(); hello(); }
   else if (a('who')) { who = Number(a('who')); render(true); }
   else if (a('pg')) { page += Number(a('pg')); render(); }
   else if (a('cd')) { cd = Number(a('cd')); page = 0; render(); }
   else if (a('um')) { const all = () => took().indexOf('x') >= 0 || S.kids.every((k) => took().indexOf(k.id) >= 0); umb = S.day + took() + '|' + a('um'); mem.set('umb', umb); render(); if (all() && a('um') !== 'x') { ding(); toast('잘 다녀오세요!'); say('잘 다녀오세요'); } }
   else if (a('gift')) unwrap(K());
+  else if (a('py')) { const w = a('py'); if (w === 'out') { leave(); render(); } else if (w === 'say') saySum(); else if (w === 'next') nextQ(); else if (w === 'go') roll(); else play(w); }
+  else if (a('pa')) reply(Number(a('pa')));
   else if (a('lk')) study(a('lk'));
   else if (a('la')) answer(Number(a('la')));
   else if (a('ln')) { if (Q.i < Q.l.length - 1) step(); else finish(); }
@@ -785,7 +852,7 @@ document.addEventListener('click', (e) => {
   else if (a('tribe')) { const w = a('tribe'); act('tribe', { kid: K().id, tribe: w }, () => { view = 'town'; if (!K().big) say(TR[w].n); }); }
   else if (a('n')) key(a('n'));
   else if (a('m') !== null) { mode = a('m'); if (!mode) shop = 0; render(); }
-  else if (a('sh')) { shop = shop ? 0 : 1; render(); }
+  else if (a('sh')) { shop = (shop + 1) % Math.ceil(goods(K()).length / (K().big ? 5 : 3)); render(); }
   else if (a('buy')) { const i = Number(a('buy')), c = S.prices[i][0], n = T(K()).bld[i]; if (!K().big) say(n); if (K().bal < c) return toast(`${T(K()).tk} ${c - K().bal}개를 더 모으면 지을 수 있어요`); pick = i; mode = 'put'; render(); }
   else if (a('up')) { const b = chosen(K()); act('up', { id: b.id, l: b.l }, () => built(`${T(K()).bld[b.i]} ${b.l + 1}단계!`)); }
 });

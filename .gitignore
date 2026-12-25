@@ -5,3 +5,4 @@ dist-film
 .wrangler
 .dev.vars
 .env
+.town.json

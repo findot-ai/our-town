@@ -14,8 +14,8 @@ export async function seed(db, rpc, code, lessons) {
   // 지난 3주 동안 모은 스티커와 지은 집
   await db.query(`insert into town.star (kid, n, at) select k, n, now() - make_interval(days => d) from generate_series(1, 21) d, (values ($1::uuid, 5), ($2::uuid, 3)) v (k, n)`, [a, b]);
   await db.query('delete from town.build');
-  const B = [[a, 'dino', [[4, 3, 3, 1], [2, 5, 2, 2], [6, 2, 1, 2], [1, 2, 0, 2], [6, 5, 0, 1], [3, 1, 1, 1], [4, 6, 0, 1]]], [b, 'sea', [[4, 3, 2, 2], [2, 6, 1, 1], [6, 2, 0, 2], [2, 2, 0, 1], [6, 5, 0, 1]]]];
-  for (const [k, t, l] of B) for (const [x, y, i, lv] of l) await db.query('insert into town.build (kid, tribe, x, y, i, l, paid) values ($1, $2, $3, $4, $5, $6, $7)', [k, t, x, y, i, lv, [3, 8, 15, 25, 40][i]]);
+  const B = [[a, 'dino', [[4, 3, 3, 1], [2, 5, 2, 2], [6, 2, 1, 2], [1, 2, 0, 2], [6, 5, 0, 1], [3, 1, 1, 1], [4, 6, 0, 1], [1, 5, 5, 1], [3, 7, 8, 2], [7, 3, 6, 1]]], [b, 'sea', [[4, 3, 2, 2], [2, 6, 1, 1], [6, 2, 0, 2], [2, 2, 0, 1], [6, 5, 0, 1], [3, 5, 7, 1], [5, 1, 10, 1]]]];
+  for (const [k, t, l] of B) for (const [x, y, i, lv] of l) await db.query('insert into town.build (kid, tribe, x, y, i, l, paid) values ($1, $2, $3, $4, $5, $6, $7)', [k, t, x, y, i, lv, [3, 8, 15, 25, 40, 12, 12, 12, 6, 6, 6][i]]);
   // 소원: 모으는 중인 것과 부모의 답을 기다리는 것
   for (const [k, t, n, g] of [[a, '놀이공원 가기', 60, 48], [b, '딸기 케이크 만들기', 30, 21], [null, '바다로 캠핑 가기', 200, 126]]) await db.query("insert into town.wish (family, kid, title, need, base, st) select f.id, $1::uuid, $2, $3::int, coalesce(town.total(f.id, $1::uuid), 0) - $4::int, 'on' from town.family f", [k, t, n, g]);
   await p('ask', { kid: a, title: '친구랑 파자마 파티' });

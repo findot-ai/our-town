@@ -15,19 +15,20 @@ async function shot(p, n, marks = [], max = 0) {
   const v = p.viewportSize(); await p.screenshot({ path: `${O}/${n}.png`, ...(max ? { clip: { x: 0, y: 0, width: v.width, height: max } } : {}) }); await p.evaluate(() => document.querySelector('#mk').remove());
 }
 async function setup() {
-  o.gOn = true; o.who = 'mom'; o.les = true; const p = await open(390, 780, 1.5), nx = '[data-nu="next"]', next = () => p.locator(nx).click(), code = await start();
-  await p.goto('http://localhost:4470/phone'); await see(p, 'Google로 로그인'); await shot(p, 'setup-0', ['[data-g]']); await click(p, 'Google로 로그인'); await see(p, '마을을 열어');
+  o.les = true; const p = await open(390, 780, 1.5), nx = '[data-nu="next"]', next = () => p.locator(nx).click(), code = await start();
+  await p.goto('http://localhost:4470/phone'); await see(p, '마을을 열어');
   await p.fill('#nc', '1234 5678'); await p.fill('#nm', '엄마'); await shot(p, 'setup-1', ['#nc', '#nm', nx]); await p.fill('#nc', code); await next(); await see(p, '누가 살까요?');
   await p.fill('#nk', '하린'); await p.click('[data-nu="lv"][data-i="10"]'); await shot(p, 'setup-2', ['#nk', '.pick.ag', '[data-nu="more"]', nx]); await click(p, '아이 더 넣기'); await p.fill('#nk', '도담'); await p.click('[data-nu="lv"][data-i="5"]');
   await next(); await see(p, '무엇을 할까요?'); await shot(p, 'setup-3', ['[data-nu="feat"][data-i="cal"]', nx]); await next(); await see(p, '첫 할 일'); await shot(p, 'setup-4', ['.chips', nx]); await next(); await see(p, '함께 쓸 어른');
-  await p.fill('#na', '아빠'); await p.fill('#ne', 'dad@example.com'); await shot(p, 'setup-5', ['#na', '#ne', '[data-nu="open"]']); await click(p, '마을 열기'); await p.locator('output').waitFor(); await shot(p, 'setup-6', ['output']);
+  await p.fill('#na', '아빠'); await shot(p, 'setup-5', ['#na', '[data-nu="open"]']); await click(p, '마을 열기'); await p.locator('output').waitFor(); await shot(p, 'setup-6', ['output']);
   // 아이패드 등록
   const pin = (await p.locator('output').innerText()).replace(/\D/g, ''), d = await open(1024, 768, 1); await d.goto('http://localhost:4470/'); await see(d, '등록해요'); for (const c of pin) await d.locator('button', { hasText: new RegExp(`^${c}$`) }).first().click();
   await d.evaluate(() => { for (const b of document.querySelectorAll('button')) if (b.textContent.trim() === '확인') b.id = 'okk'; }); await shot(d, 'pad-pair', ['#okk']); await click(d, '확인'); await see(d, '하린');
   await d.locator('nav button', { hasText: '마을' }).click(); await see(d, '어느 종족으로'); await shot(d, 'pad-tribe', ['[data-tribe="dino"]']);
   // 부모 폰에서 넣는 화면
-  await see(p, '아이패드를 이었어요'); await click(p, '마을 보러'); await tab(p, '설정'); await see(p, '우리 가족'); await shot(p, 'set-family', ['[data-fam="kid"]', '[data-fam="new"]', '[data-fam="adult"]']); 
-  await click(p, '아이 넣기'); await p.fill('#fn', '새봄'); await p.click('[data-f="lv"][data-val="6"]'); await shot(p, 'set-kid', ['#fn', '.pick.lv', 'form .pri']); await click(p, '취소'); await click(p, '어른 넣기'); await p.fill('#fn', '할머니'); await p.fill('#fe', 'grandma@example.com'); await shot(p, 'set-adult', ['#fn', '#fe', 'form .pri']); await click(p, '취소');
+  await see(p, '아이패드를 이었어요'); await click(p, '마을 보러'); await tab(p, '설정'); await see(p, '우리 가족'); await shot(p, 'set-family', ['[data-fam="kid"]', '[data-fam="new"]', '[data-fam="who"]']); 
+  await click(p, '아이 넣기'); await p.fill('#fn', '새봄'); await p.click('[data-f="lv"][data-val="6"]'); await shot(p, 'set-kid', ['#fn', '.pick.lv', 'form .pri']); await click(p, '취소'); await p.locator('[data-fam="who"]', { hasText: '아빠' }).click(); await click(p, '번호 받기'); await p.locator('output').waitFor(); await shot(p, 'set-adult', ['output']); await p.locator('[data-back]').click();
+  const q = await open(390, 780, 1.5); await q.goto('http://localhost:4470/phone'); await see(q, '번호 8자리'); await q.fill('#pc', '1234 5678'); await shot(q, 'phone-pair', ['#pc', '#pf .pri'], 560);
   await p.locator('[data-feat][data-i="cal"]').click(); await see(p, '비공개 주소'); await p.fill('#cu', 'https://calendar.google.com/calendar/ical/…/basic.ics'); await shot(p, 'set-cal', ['#cu', '[data-cal="on"]']); await p.fill('#cu', ''); await shot(p, 'set-sky', ['[data-geo]', '#al']);
   await shot(p, 'set-push', ['button:text-is("알림 열쇠 만들기")']);
   await plan(p, '할 일'); await click(p, '할 일 넣기'); await p.fill('#t', '수학 숙제'); await shot(p, 'form-task', ['#t', '.pick.kid', '.pick.icon', '.pick.stars']); await shot(p, 'form-task2', ['.pick.days', '.pick.chk', 'form .pri']); await click(p, '취소');
@@ -44,6 +45,7 @@ async function app() {
   const A = p.frameLocator('#pad'), H = p.frameLocator('#phone'), nav = (f, t) => f.locator('nav button', { hasText: t }).click(), cut = async (id, n) => { await p.waitForTimeout(700); await p.locator(id).screenshot({ path: `${O}/${n}.png` }); };
   await p.waitForTimeout(800); await cut('#pw', 'pad-home');
   for (const [t, n] of [['일정', 'cal'], ['할 일', 'todo'], ['마을', 'town'], ['약속', 'meet'], ['소원', 'wish'], ['배우기', 'learn']]) { await nav(A, t); await cut('#pw', 'pad-' + n); }
+  await nav(A, '마을'); await A.locator('[data-v="play"]').click(); await cut('#pw', 'pad-play'); await nav(A, '배우기');
   await A.locator('.seg button', { hasText: '도담' }).click(); await cut('#pw', 'pad-learn-5'); await nav(A, '홈'); await A.locator('.fr [data-v="flow"]').click(); await cut('#pw', 'pad-flow');
   await nav(A, '홈'); await cut('#hw', 'phone-today'); for (const [t, n] of [['배우기', 'learn'], ['계획', 'plan'], ['소원', 'wish'], ['설정', 'set']]) { await nav(H, t); await H.locator('nav [aria-current]', { hasText: t }).waitFor({ timeout: 4000 }); await cut('#hw', 'phone-' + n); }
 }

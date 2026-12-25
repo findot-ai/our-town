@@ -52,16 +52,17 @@ async function reel() {
   });
 }
 async function setup() {
-  const P = 4473, s = await serve(P, true); s.o.gOn = true; s.o.who = 'mom'; s.o.les = true; const code = /(\d{4}) (\d{4})/.exec((await s.db.query('select town.start_code() as r')).rows[0].r).slice(1).join('');
+  const P = 4473, s = await serve(P, true); s.o.les = true; const code = /(\d{4}) (\d{4})/.exec((await s.db.query('select town.start_code() as r')).rows[0].r).slice(1).join('');
   const p = await (await s.b.newContext({ viewport: { width: 1080, height: 1920 }, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' })).newPage(); p.setDefaultTimeout(6000); await p.route('**/stage', (x) => x.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset="utf-8"><body style="margin:0"><div class="dev"><iframe src="/phone"></iframe></div></body>' })); await p.goto(`http://localhost:${P}/stage`); await stage(p);
-  const F = p.frameLocator('iframe'), { cap, tap } = tools(p), nx = F.locator('[data-nu="next"]'), type = async (q, t) => { await tap(F.locator(q)); await F.locator(q).pressSequentially(t, { delay: 90 }); await wait(200); }; await F.getByText('Google로 로그인').waitFor(); await wait(400);
+  const F = p.frameLocator('iframe'), { cap, tap } = tools(p), nx = F.locator('[data-nu="next"]'), type = async (q, t) => { await tap(F.locator(q)); await F.locator(q).pressSequentially(t, { delay: 90 }); await wait(200); }; await F.getByText('마을을 열어').waitFor(); await wait(400);
+  await p.evaluate(() => { const d = document.querySelector('iframe').contentDocument, fix = () => d.querySelectorAll('b.cp').forEach((e) => { if (/^http:\/\/localhost/.test(e.textContent)) { e.textContent = 'https://내앱.내계정.workers.dev'; e.style.fontSize = '15px'; } }); new MutationObserver(fix).observe(d.body, { childList: true, subtree: true }); fix(); });
   await film(p, 'setup', async () => {
-    await cap('폰에서 앱 주소 뒤에\n/phone을 붙여 열어요'); await wait(1500); await tap(F.locator('[data-g]')); await F.getByText('마을을 열어').waitFor();
-    await cap('SQL 결과에 나온\n설치 번호를 넣어요'); await type('#nc', code); await type('#nm', '엄마'); await wait(500); await tap(nx); await F.getByText('누가 살까요?').waitFor();
+    await cap('폰에서 앱 주소 뒤에\n/phone을 붙여 열어요'); await wait(1700);
+    await cap('설치를 마치면 나오는\n번호 8자리를 넣어요'); await type('#nc', code); await type('#nm', '엄마'); await wait(500); await tap(nx); await F.getByText('누가 살까요?').waitFor();
     await cap('아이 이름과\n나이를 골라요'); await type('#nk', '하린'); await tap(F.locator('[data-nu="lv"][data-i="10"]')); await wait(900); await tap(F.locator('[data-nu="more"]')); await type('#nk', '도담'); await tap(F.locator('[data-nu="lv"][data-i="5"]')); await wait(900); await tap(nx);
     await cap('쓰지 않을 기능은\n꺼 두세요'); await wait(1300); await tap(nx); await cap('첫 할 일은\n나이에 맞춰 골라져요'); await wait(1500); await tap(nx);
-    await cap('함께 쓸 어른을\n초대해요'); await type('#na', '아빠'); await type('#ne', 'dad@example.com'); await tap(F.locator('[data-nu="open"]')); await F.locator('output').waitFor();
-    await p.evaluate(() => { const d = document.querySelector('iframe').contentDocument; d.querySelectorAll('b,strong').forEach((e) => { if (/^http:\/\/localhost/.test(e.textContent)) { e.textContent = 'https://내앱.내계정.workers.dev'; e.style.fontSize = '15px'; } }); const t = d.querySelector('#toast'); if (t) t.style.visibility = 'hidden'; });
+    await cap('함께 쓸 어른은\n이름만 넣어요'); await type('#na', '아빠'); await tap(F.locator('[data-nu="open"]')); await F.locator('output').waitFor();
+    await p.evaluate(() => { const d = document.querySelector('iframe').contentDocument; const t = d.querySelector('#toast'); if (t) t.style.visibility = 'hidden'; });
     await cap('이 번호를 아이패드에\n누르면 끝이에요'); await wait(2600);
   });
 }

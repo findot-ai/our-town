@@ -13,7 +13,7 @@ ${[310, 890].map((x) => `<path d="M${x} 468V566" stroke="#e2503c" marker-end="ur
 <div class="t" style="left:40px;top:592px;width:1120px">두 화면이 함께 씁니다. 한쪽에서 누르면 다른 쪽도 바뀌어요</div>
 <div class="c d" style="left:44px;top:646px;width:546px;height:190px"><h2>Cloudflare</h2><p>앱 화면을 보내 주고, 캘린더를 읽고, 폰 알림을 보내요</p></div>
 <div class="c d" style="left:610px;top:646px;width:546px;height:190px"><h2>Supabase</h2><p>할 일, 스티커, 소원을 저장하고, 누가 들어왔는지 확인해요</p></div>
-<div class="c" style="left:40px;top:966px;width:540px;height:184px"><h2>내 GitHub</h2><p>앱 코드의 내 복사본. 여기를 고치면 앱도 새로 올라가요</p></div>
-<div class="c" style="left:620px;top:966px;width:540px;height:184px"><h2>Google 로그인</h2><p>초대한 어른만 부모 폰으로 들어올 수 있어요</p></div></div>`;
+<div class="c" style="left:40px;top:966px;width:540px;height:184px"><h2>내 PC의 앱 폴더</h2><p>앱 코드의 내 복사본. 여기서 고쳐서 다시 올려요</p></div>
+<div class="c" style="left:620px;top:966px;width:540px;height:184px"><h2>번호 8자리</h2><p>폰과 아이패드는 한 번만 쓰는 번호로 이어요</p></div></div>`;
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 1190 } });
 await p.setContent(html); await p.waitForTimeout(400); await p.locator('#g').screenshot({ path: 'docs/img/how.png' }); await b.close();

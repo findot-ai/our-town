@@ -1,4 +1,5 @@
 import{snowcap,tree,gift}from'./season.js';
+import{MORE,fine,more}from'./more.js';
 /* 블록 마을 엔진. 시안(E.js)에서 옮겼고, 캐릭터만 따로 그린다. */
 const TR={
 dino:{n:'공룡족',land:'화산섬',pet:'티라노',tk:'공룡 알',hi:'크아앙!',bg:['#0f6f78','#5cc9b0'],top:['#7cc04f','#70b445'],alt:'#d9b36a',side:['#5b9a3a','#8a5a36','#e8642c'],ac:'#ffc31f',bld:['야자 숲','뼈 움막','둥지 탑','공룡 부화장','화산'],rank:['아기 공룡','날쌘 공룡','용감한 공룡','우두머리','공룡 왕'],
@@ -9,8 +10,8 @@ robot:{n:'로봇족',land:'우주 기지',pet:'탐사 로봇',tk:'에너지',hi:
 ic:'<rect x="15" y="2" width="10" height="6" rx="2" fill="#9aa0bb"/><rect x="8" y="7" width="24" height="31" rx="5" fill="#2a2d55" stroke="#9aa0bb" stroke-width="2"/><path d="M22 11L12 25h7l-2 9 11-14h-7z" fill="#5ff0d0"/>'},
 forest:{n:'동물족',land:'숲속 마을',pet:'여우',tk:'도토리',hi:'폴짝!',bg:['#4fb0dd','#cdeffa'],top:['#8fd06a','#83c55f'],alt:'#6fb34d',side:['#5f9f42','#9a6a3e','#7d5330'],ac:'#ffb347',bld:['꽃밭','버섯집','나무집','물레방아','왕나무'],rank:['아기 여우','날쌘 여우','용감한 여우','숲 대장','숲의 왕'],
 ic:'<path d="M8 17h24q0 16-12 20Q8 33 8 17z" fill="#d9964a" stroke="#8a5a2a" stroke-width="2"/><path d="M5 17Q6 6 20 6t15 11z" fill="#8a5a2a"/><path d="M20 7V2" stroke="#8a5a2a" stroke-width="4" stroke-linecap="round"/>'}};
-const TK=Object.keys(TR);
-function model(w,i,l){const v=new Map(),B=(x,y,z,a,b,c,k)=>{for(let X=x;X<x+a;X++)for(let Y=y;Y<y+b;Y++)for(let Z=z;Z<z+c;Z++)v.set(X+','+Y+','+Z,k)};
+const TK=Object.keys(TR);TK.forEach(k=>{TR[k].bld=TR[k].bld.concat(MORE[k])});
+function model(w,i,l){if(i>4)return more(w,i,l);const v=new Map(),B=(x,y,z,a,b,c,k)=>{for(let X=x;X<x+a;X++)for(let Y=y;Y<y+b;Y++)for(let Z=z;Z<z+c;Z++)v.set(X+','+Y+','+Z,k)};
 const E=(cx,cy,cz,rx,ry,rz,f)=>{for(let x=0;x<7;x++)for(let y=0;y<7;y++)for(let z=0;z<16;z++)if(((x-cx)/rx)**2+((y-cy)/ry)**2+((z-cz)/rz)**2<=1)v.set(x+','+y+','+z,typeof f=='string'?f:f(x,y,z))};
 const door='#3a2c28',spots=[[1,1],[5,2],[2,5],[5,5]].slice(0,l+1);
 ({dino:[()=>{for(const[x,y]of spots){const h=3+(x+y)%2;B(x,y,0,1,1,h,'#9a6234');B(x-1,y,h,3,1,1,'#2f9148');B(x,y-1,h,1,3,1,'#2f9148');B(x,y,h+1,1,1,1,'#45b05c')}},
@@ -61,10 +62,10 @@ const rim=(x,y)=>{g.fillStyle=o.snow?'rgba(255,195,31,.45)':'rgba(255,255,255,.4
 if(o.free)for(let x=0;x<n;x++)for(let y=0;y<n;y++)if(o.free(x,y))rim(x,y);
 if(o.sel)rim(o.sel.x,o.sel.y);
 const put=(v,ox,oy,u)=>vox(g,v,(x,y,z)=>P(ox+x*u,oy+y*u,z*u));
-const list=blds.map(b=>({k:b.x+b.y,f:()=>put(o.snow?snowcap(model(w,b.i,b.l)):model(w,b.i,b.l),b.x+.06,b.y+.06,.126)}));if(o.tree)list.push({k:o.tree[0]+o.tree[1],f:()=>put(tree(),o.tree[0]+.06,o.tree[1]+.06,.115)});if(o.gift)list.push({k:o.gift[0]+o.gift[1],f:()=>put(gift(),o.gift[0]+.16,o.gift[1]+.16,.085)});list.sort((a,b)=>a.k-b.k).forEach(q=>q.f());
+const U=i=>fine(i)?.058:.126;const list=blds.map(b=>({k:b.x+b.y,f:()=>put(o.snow&&!fine(b.i)?snowcap(model(w,b.i,b.l)):model(w,b.i,b.l),b.x+.06,b.y+.06,U(b.i))}));if(o.tree)list.push({k:o.tree[0]+o.tree[1],f:()=>put(tree(),o.tree[0]+.06,o.tree[1]+.06,.115)});if(o.gift)list.push({k:o.gift[0]+o.gift[1],f:()=>put(gift(),o.gift[0]+.16,o.gift[1]+.16,.085)});list.sort((a,b)=>a.k-b.k).forEach(q=>q.f());
 const p=P(n-.62,n-.62,0);
 /* 누른 곳의 건물(지붕까지)과 칸 찾기 */
-const hit=(px,py)=>{let r=null,d=-1;blds.forEach(b=>{const[X,Y]=P(b.x+.5,b.y+.5,0),top=Math.max(...[...model(w,b.i,b.l).keys()].map(k=>+k.split(',')[2]))+1;if(Math.abs(px-X)<T*.8&&py<Y+T*.4&&py>Y-T*.3-top*.126*T*1.1&&b.x+b.y>d){d=b.x+b.y;r=b}});return r},spot=(px,py)=>{const a=(px-cx)/T,b=(py-cy)/(T/2);return[Math.floor((a+b)/2),Math.floor((b-a)/2)]};
+const hit=(px,py)=>{let r=null,d=-1;blds.forEach(b=>{const[X,Y]=P(b.x+.5,b.y+.5,0),top=Math.max(...[...model(w,b.i,b.l).keys()].map(k=>+k.split(',')[2]))+1;if(Math.abs(px-X)<T*.8&&py<Y+T*.4&&py>Y-T*.3-top*U(b.i)*T*1.1&&b.x+b.y>d){d=b.x+b.y;r=b}});return r},spot=(px,py)=>{const a=(px-cx)/T,b=(py-cy)/(T/2);return[Math.floor((a+b)/2),Math.floor((b-a)/2)]};
 const box=(px,py)=>{if(!o.gift)return false;const[X,Y]=P(o.gift[0]+.5,o.gift[1]+.5,0);return Math.abs(px-X)<T*.6&&py<Y+T*.4&&py>Y-T*.7};
 return{box,x:p[0],y:p[1],T,hit,spot,P}}
 const sky=w=>`<svg class="scene" viewBox="0 0 1000 768" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${{dino:'<path d="M620 470L760 190h70l170 280z" fill="#0a5b66" opacity=".55"/><path d="M760 190h70l12 30q-20 22-36 0-14 34-30 0-12 14-26-4z" fill="#ff7a35"/><path d="M-20 470L110 280l150 190z" fill="#0a5b66" opacity=".45"/><g fill="#fff" opacity=".35"><circle cx="790" cy="150" r="22"/><circle cx="822" cy="118" r="30"/><circle cx="868" cy="92" r="22"/></g>',sea:'<g fill="#fff" opacity=".1"><path d="M160 0L20 768h170L270 0zM560 0l-60 768h150L650 0zM860 0l40 768h140L950 0z"/></g><g fill="none" stroke="#d5f4ff" stroke-width="5" opacity=".7"><circle cx="90" cy="330" r="14"/><circle cx="125" cy="270" r="8"/><circle cx="900" cy="300" r="18"/><circle cx="930" cy="230" r="9"/></g>',robot:'<g fill="#fff">'+Array(46).fill(0).map((_,i)=>`<circle cx="${i*197%1000}" cy="${i*113%560}" r="${1+i%3}" opacity=".75"/>`).join('')+'</g><circle cx="850" cy="230" r="70" fill="#ff9a6a"/><path d="M850 160a70 70 0 0 1 0 140q40-70 0-140z" fill="#d96a4a"/><ellipse cx="850" cy="232" rx="118" ry="20" fill="none" stroke="#ffd9a8" stroke-width="9" transform="rotate(-16 850 232)"/>',forest:'<circle cx="880" cy="200" r="52" fill="#fff1a8"/><g fill="#fff"><path d="M60 330q4-34 40-30 16-32 52-14 40-10 42 30 20 4 18 14z"/><path d="M790 340q4-28 34-25 14-26 44-10 30-6 34 25 14 3 12 10z"/></g><path d="M0 768V520q250-120 500-30t500-10v288z" fill="#6cc089" opacity=".5"/>'}[w]}</svg>`;

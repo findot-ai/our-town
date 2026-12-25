@@ -6,19 +6,19 @@
 | 새 Supabase 프로젝트를 만들 수 없대요 | 무료 요금제는 켜져 있는 프로젝트가 한 사람에 두 개까지입니다. 내가 관리하는 다른 조직의 것도 함께 셉니다. 안 쓰는 프로젝트를 **Project Settings → General**에서 멈추면(Pause) 자리가 납니다. 멈춘 것은 세지 않습니다. 쓰고 있는 프로젝트에 이 앱을 함께 설치하지는 마세요. |
 | SQL을 실행했더니 `already exists` | 이미 설치된 것입니다. 다시 실행하지 말고 SQL Editor에서 `select town.start_code();`만 실행해 번호를 받으세요. |
 | 설치 번호가 달라요, 막혔어요 | 번호가 지났거나 열 번 틀린 것입니다. `select town.start_code();`로 새 번호를 받으세요. |
-| Supabase에서 Google 로그인을 먼저 켜 주세요 | [설치 4번](install.md#4-로그인-잇기-다시-supabase)의 Google 설정이 저장됐는지 보세요. |
-| Google 화면에서 `redirect_uri_mismatch` | 승인된 리디렉션 URI가 `https://내프로젝트.supabase.co/auth/v1/callback`과 한 글자도 다르지 않은지 보세요. |
-| Google 화면에서 `access_denied`, 앱이 차단됨 | Google Cloud의 **Audience → 테스트 사용자**에 그 이메일이 있는지 보세요. |
-| Google 화면에서 `disallowed_useragent` | 카카오톡이나 인스타그램 안에서 연 것입니다. 사파리나 크롬에서 주소를 직접 여세요. |
-| 로그인했는데 엉뚱한 주소로 가요 | Supabase **URL Configuration**의 Site URL과 Redirect URLs를 보세요. Redirect URLs는 `/phone`까지 넣습니다. |
-| 처음 들어오는 계정이라 막혔어요 | Supabase에서 **Allow new users to sign up**을 잠시 켜고 로그인한 뒤 다시 끄세요. |
-| 우리 가족으로 등록된 계정이 아니에요 | 먼저 들어온 어른이 폰의 **설정 → 우리 가족 → 어른 넣기**에서 그 이메일을 넣어야 합니다. |
+| 설치 프로그램이 멈췄어요 | 화면에 나온 것을 하고 `node scripts/install.mjs`를 다시 실행하세요. 끝난 단계는 건너뜁니다. |
+| `node`를 찾을 수 없대요 | [Node.js](https://nodejs.org/)의 LTS를 설치하고 터미널을 새로 여세요. |
+| 이름이 our-town인 앱이나 프로젝트가 이미 있대요 | 예전 것을 덮어쓰지 않으려고 멈춘 것입니다. `node scripts/install.mjs --name our-town-2`처럼 다른 이름을 주세요. |
+| 앱 주소가 안 열려요 | 새 주소는 열리기까지 몇 분 걸릴 수 있습니다. |
+| 번호가 달라요 | 잇기 번호는 10분 동안 한 번만 쓸 수 있습니다. 새 번호를 받으세요. 아이패드 번호와 폰 번호는 서로 다릅니다. |
+| Google로 로그인하고 싶어요 | [Google 로그인으로 쓰기](google.md)를 보세요. |
 
 ## 쓰면서
 | 이렇게 돼요 | 이렇게 하세요 |
 |---|---|
 | 아이패드가 갑자기 비어 있거나 내용을 못 불러와요 | 인터넷을 확인하고, Supabase에서 프로젝트가 **Paused**인지 보세요. 무료 프로젝트는 일주일 동안 거의 쓰지 않으면 멈춥니다. 대시보드에서 다시 켤 수 있습니다. |
-| 홈 화면 아이콘으로 여니 다시 등록하래요 | 정상입니다. 사파리와 아이콘은 저장 공간이 달라 한 번 더 등록합니다. |
+| 홈 화면 아이콘으로 여니 다시 등록하거나 이으래요 | 정상입니다. 사파리와 아이콘은 저장 공간이 달라 한 번 더 등록합니다. |
+| 이어 둔 폰을 모두 잃었어요 | Supabase의 SQL Editor에서 `select * from town.phone_codes();`를 실행하면 어른마다 10분짜리 번호가 나옵니다. 새 폰을 이은 뒤 **설정 → 우리 가족**에서 예전 폰을 끊으세요. |
 | 밤에 화면이 어두워요 | 밤 10시부터 아침 6시까지, 그리고 저녁 순서를 다 한 뒤에는 2분 동안 만지지 않으면 어두워집니다. 누르면 켜집니다. |
 | 소리가 안 나요 | 화면을 한 번 눌러야 소리가 켜집니다. 아이패드의 무음 설정과 음량도 보세요. |
 | 알림 열쇠를 넣었는데 아직 없대요 | Cloudflare의 **Build** 쪽이 아니라 **Runtime variables and secrets**에 `PUSH_KEY`를 넣고 **Deploy**를 눌러야 합니다. |

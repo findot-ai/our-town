@@ -35,26 +35,31 @@ function ageCard(k) {
 const ORD = ['han', 'word', 'num', 'write', 'abc', 'puzzle', 'math', 'read', 'news'];
 const unitCard = (k) => `<h2>수학 단원</h2><div class="card"><p>${lvn(k.lv)} 단원이에요. 모두 섞기를 고르면 최근에 틀린 단원이 더 자주 나와요.</p><div class="pick unit">${[['mix', '모두 섞기']].concat(Object.entries(unitsOf(k.lv))).map(([a, b]) => btn(`data-unit="${a}" data-kid="${k.id}" aria-pressed="${S.learn[k.id].unit === a}"`, b)).join('')}</div></div>`;
 // 가족: 아이 이름, 함께 쓰는 어른
-const famCard = () => `<h2>우리 가족</h2><div class="card">${S.kids.map((k) => `<button type="button" class="row li tap" data-fam="kid" data-id="${k.id}"><span><b>${esc(k.name)}</b><small>${lvn(k.lv)}</small></span><i>이름 고치기</i></button>`).join('')}${(S.adults || []).map((a) => `<div class="row li"><span class="ml"><b>${esc(a.name)}</b><small>${a.me ? '나' : esc(a.email)}</small></span>${a.me ? '' : btn(`data-do="unadult" data-id="${a.id}" data-sure="1"`, sure === a.id ? '정말 뺄까요?' : '빼기', 'sm')}</div>`).join('')}<div class="two">${S.kids.length < 4 ? btn('data-fam="new"', '아이 넣기') : ''}${(S.adults || []).length < 4 ? btn('data-fam="adult"', '어른 넣기') : ''}</div></div>`;
+const famCard = () => `<h2>우리 가족</h2><div class="card">${S.kids.map((k) => `<button type="button" class="row li tap" data-fam="kid" data-id="${k.id}"><span><b>${esc(k.name)}</b><small>${lvn(k.lv)}</small></span><i>이름 고치기</i></button>`).join('')}${(S.adults || []).map((a) => `${pm ? `<button type="button" class="row li tap" data-fam="who" data-id="${a.id}"><span><b>${esc(a.name)}</b><small>${a.me ? '나 · ' : ''}${a.n ? `이은 폰 ${a.n}대` : '아직 폰을 잇지 않았어요'}</small></span><i>폰 잇기</i></button>` : `<div class="row li"><span class="ml"><b>${esc(a.name)}</b><small>${a.me ? '나' : esc(a.email || '이메일 없음')}</small></span>${a.me ? '' : btn(`data-do="unadult" data-id="${a.id}" data-sure="1"`, sure === a.id ? '정말 뺄까요?' : '빼기', 'sm')}</div>`}`).join('')}<div class="two">${S.kids.length < 4 ? btn('data-fam="new"', '아이 넣기') : ''}${(S.adults || []).length < 4 ? btn('data-fam="adult"', '어른 넣기') : ''}</div></div>`;
 function famForm() {
   const e = edit, a = e.fam === 'adult';
-  return `<h2>${a ? '함께 쓸 어른 넣기' : e.id ? '이름 고치기' : '아이 넣기'}</h2><form id="f" novalidate><label for="fn">${a ? '아이가 부르는 이름' : '이름이나 별명'}</label><input id="fn" maxlength="${a ? 10 : 6}" autocomplete="off" value="${esc(e.name)}">${a ? `<label for="fe">Google 이메일</label><input id="fe" type="email" maxlength="200" autocomplete="off" value="${esc(e.email)}"><p class="mut">Google Cloud의 앱이 테스트 상태면 테스트 사용자에도 이 이메일을 넣고, Supabase에서 새 가입을 잠시 켜야 처음 로그인할 수 있어요.</p>` : e.id ? '<p class="mut">나이는 배우기 탭에서 바꿔요.</p>' : `<label>나이</label>${pick('lv', [4, 5, 6, 7, 8, 9, 10, 11].map((n) => [n, lvn(n)]), e.lv)}`}<div class="two">${btn('data-x="1"', '취소')}<button class="pri">저장</button></div></form>`;
+  if (e.fam === 'who') {
+    const w = S.adults.find((x) => x.id === e.id); if (!w) return '';
+    return `<h2>${esc(w.name)}의 폰</h2><div class="card">${num && num.of === w.id ? `<p><b>1.</b> ${w.me ? '새 폰' : `${esc(w.name)}의 폰`}에서 이 주소를 여세요.</p><b class="cp">${location.origin}/phone</b><p><b>2.</b> 공유 버튼에서 <b>홈 화면에 추가</b>를 누르고, 생긴 아이콘으로 여세요.</p><p><b>3.</b> 이 번호를 넣으세요.</p><output>${num.c.slice(0, 4)} ${num.c.slice(4)}</output><small>10분 동안, 한 번만 쓸 수 있어요. 가족에게만 알려 주세요.</small>${btn('data-num="1"', '새 번호 받기')}` : `<p>번호를 받아 ${w.me ? '새 폰' : '그 폰'}에 넣으면 이어져요.</p>${btn('data-num="1"', '번호 받기', 'pri')}`}</div>
+${w.n > (w.me ? 1 : 0) ? btn('data-ncut="1"', sure === 'ncut' ? '정말 끊을까요?' : w.me ? '이 폰만 남기고 모두 끊기' : '이은 폰 모두 끊기', 'gap') : ''}${w.me ? '' : btn(`data-do="unadult" data-id="${w.id}" data-sure="1"`, sure === w.id ? '정말 뺄까요?' : '가족에서 빼기', 'gap')}`;
+  }
+  return `<h2>${a ? '함께 쓸 어른 넣기' : e.id ? '이름 고치기' : '아이 넣기'}</h2><form id="f" novalidate><label for="fn">${a ? '아이가 부르는 이름' : '이름이나 별명'}</label><input id="fn" maxlength="${a ? 10 : 6}" autocomplete="off" value="${esc(e.name)}">${a && pm ? '<p class="mut">저장하면 그 사람의 폰을 이을 번호가 나와요.</p>' : a ? `<label for="fe">Google 이메일</label><input id="fe" type="email" maxlength="200" autocomplete="off" value="${esc(e.email)}"><p class="mut">Google Cloud의 앱이 테스트 상태면 테스트 사용자에도 이 이메일을 넣고, Supabase에서 새 가입을 잠시 켜야 처음 로그인할 수 있어요.</p>` : e.id ? '<p class="mut">나이는 배우기 탭에서 바꿔요.</p>' : `<label>나이</label>${pick('lv', [4, 5, 6, 7, 8, 9, 10, 11].map((n) => [n, lvn(n)]), e.lv)}`}<div class="two">${btn('data-x="1"', '취소')}<button class="pri">저장</button></div></form>`;
 }
 // 설정을 마친 뒤: 아이패드를 잇는다
 let fin = false;
 const finish = () => `<h1>마을이 열렸어요!</h1><p class="mut">이제 아이패드를 이으면 아이들이 쓸 수 있어요.</p>${S.devices.length ? '<div class="card gold"><b>아이패드를 이었어요</b><p>아이패드에서 아이마다 종족을 고르면 시작이에요.</p></div>' : `<div class="card"><p><b>1.</b> 아이패드 사파리에서 이 주소를 여세요.</p><b class="cp">${location.origin}</b><p><b>2.</b> 공유 버튼에서 <b>홈 화면에 추가</b>를 누르고, 생긴 아이콘으로 여세요.</p><p><b>3.</b> 이 번호를 누르세요.</p>${code ? `<output>${code.slice(0, 4)} ${code.slice(4)}</output><small>10분 동안, 한 번만 쓸 수 있어요.</small>` : ''}${btn('data-fin="code"', '새 번호 받기')}</div>`}${S.flow.am ? `<div class="card"><p>아침 순서는 ${hm(S.flow.am.at)}, 저녁 순서는 ${hm(S.flow.pm.at)}에 시작해요. 계획에서 바꿀 수 있어요.</p></div>` : ''}${btn('data-fin="1"', S.devices.length ? '마을 보러 가기' : '나중에 잇기', S.devices.length ? 'pri' : '')}`;
-setInterval(() => { if (fin && S && !S.devices.length && !document.hidden && !busy) load(); }, 4000);
+setInterval(() => { if (((fin && S && !S.devices.length) || (S && num)) && !document.hidden && !busy) load(); }, 4000);
 async function opened(r) {
   fin = true; setup.stop(); tab = 'ok'; if (!take(r)) return; render(); scrollTo(0, 0);
   if (has(S, 'flow')) for (const s of ['am', 'pm']) await act('flow', { slot: s, at: PF[s].at, every: PF[s].every, stars: 1, steps: Object.fromEntries(S.kids.map((k) => [k.id, PF[s][k.big].map((i) => ({ t: ST[i][0], i: ST[i][1] }))])) });
   await act('code', {}); render(); newLessons();
 }
 const $ = (s) => document.querySelector(s);
-let cfg, sb, S = null, rt = null, room = '', tab = 'ok', edit = null, code = '', busy = false, google = false, sure = '', who = '', front = '', sub = 'task', lk = 0;
+let cfg, sb, S = null, rt = null, room = '', tab = 'ok', edit = null, code = '', busy = false, google = false, pm = false, ptk = localStorage.getItem('town.phone') || '', num = null, sure = '', who = '', front = '', sub = 'task', lk = 0;
 const WD = ['일', '월', '화', '수', '목', '금', '토'], ALL = [0, 1, 2, 3, 4, 5, 6];
 const IC = { pen: '숙제', book: '책', bag: '가방', toy: '장난감', bath: '양치', wear: '옷' };
 const MI = { book: '책', walk: '산책', dice: '놀이', meal: '식사', toy: '정리', talk: '이야기', love: '그 밖에' };
-const MSG = { same: '이미 등록된 이메일이에요', kids: '아이는 4명까지 넣을 수 있어요', adults: '어른은 4명까지 넣을 수 있어요', many: '약속은 20개까지 넣을 수 있어요', net: '인터넷 연결을 확인해 주세요', gone: '이미 바뀐 내용이라 새로 불러왔어요', family: '우리 가족으로 등록된 계정이 아니에요', sql: 'DB 준비가 아직이에요. 설치 SQL을 먼저 실행해 주세요', server: '저장하지 못했어요. 잠시 뒤 다시 해 주세요', off: 'Supabase 설정이 아직 없어요', secret: '비밀 키가 들어 있어 막았어요. 공개용 키로 바꿔 주세요' };
+const MSG = { same: '이미 등록된 이메일이에요', kids: '아이는 4명까지 넣을 수 있어요', adults: '어른은 4명까지 넣을 수 있어요', many: '약속은 20개까지 넣을 수 있어요', net: '인터넷 연결을 확인해 주세요', gone: '이미 바뀐 내용이라 새로 불러왔어요', code: '번호가 달라요. 다시 확인해 주세요', busy: '여러 번 틀려서 잠시 막혔어요. 10분 뒤에 다시 해 주세요', family: '우리 가족으로 등록된 계정이 아니에요', sql: 'DB 준비가 아직이에요. 설치 SQL을 먼저 실행해 주세요', server: '저장하지 못했어요. 잠시 뒤 다시 해 주세요', off: 'Supabase 설정이 아직 없어요', secret: '비밀 키가 들어 있어 막았어요. 공개용 키로 바꿔 주세요' };
 const kn = (id) => { const k = S.kids.find((x) => x.id === id); return k ? k.name : '우리 가족'; };
 const btn = (d, t, c = '') => `<button type="button" class="${c}" ${d}>${t}</button>`;
 let tt = 0;
@@ -105,7 +110,7 @@ ${S.meets.length ? `<div class="card">${S.meets.map((m) => `<button type="button
 <h2>시즌 꾸미기</h2><div class="card"><p>${S.deco ? `켜져 있어요. ${S.season ? `지금은 ${S.season.name} 마을이에요. ${S.season.left > 0 ? `선물은 ${S.season.left}일 뒤에 열려요` : '오늘 선물을 열 수 있어요'}(아이마다 스티커 3개).` : '크리스마스와 새해에 마을이 바뀌어요.'}` : '꺼져 있어요. 시즌 장식과 선물이 나오지 않아요.'}</p>${btn(`data-do="season" data-id="${S.deco ? '' : '1'}"`, S.deco ? '끄기' : '켜기')}</div>
 <h2>아이패드 등록</h2><div class="card">${code ? `<p>아이패드에 이 번호를 눌러 주세요. 10분 동안, 한 번만 쓸 수 있어요.</p><output>${code.slice(0, 4)} ${code.slice(4)}</output>` : '<p>아이패드에 로그인하지 않고 번호로 등록해요. 사파리의 공유 버튼에서 ‘홈 화면에 추가’를 누르고 그 아이콘으로 열면 주소창 없이 나와요. 아이콘으로 처음 열면 등록을 한 번 더 해요.</p>'}${btn('data-do="code"', code ? '새 번호 받기' : '등록 번호 받기', code ? '' : 'pri')}</div>
 <h2>등록된 아이패드</h2>${S.devices.length ? S.devices.map((d) => `<div class="card row"><span><b>${stamp(d.at)} 등록</b><small>${d.seen ? `마지막 접속 ${stamp(d.seen)}` : '아직 접속 전'}</small></span>${btn(`data-do="cut" data-id="${d.id}" data-sure="1"`, sure === d.id ? '정말 끊을까요?' : '끊기', 'sm')}</div>`).join('') : '<p class="mut">아직 없어요.</p>'}
-<h2>계정</h2>${btn('data-out="1"', '로그아웃')}`;
+<h2>계정</h2>${btn('data-out="1"', !pm ? '로그아웃' : sure === 'out' ? '정말 끊을까요? 다시 이으려면 번호가 필요해요' : '이 폰 연결 끊기')}`;
   }
 };
 const seg = (l) => `<div class="seg">${l.map(([d, t, on]) => btn(`${d} aria-pressed="${!!on}"`, esc(t))).join('')}</div>`;
@@ -144,6 +149,7 @@ function kidPage(k) {
   return `<div class="kh" ${land(k)}><canvas data-pet="${k.id}"></canvas><div><b>${esc(k.name)}</b><small>레벨 ${l.n}${k.tribe ? '' : ' · 아이패드에서 종족을 골라 주세요'}</small></div>${tok(k, k.total)}</div>
 <h2>할 일</h2><div class="card">${left.length + wt.length + ok.length ? '' : '<p class="mut">오늘 할 일이 없어요.</p>'}${left.map((x) => `<div class="row li"><span>${esc(x.title)}</span><small>아직</small></div>`).join('')}${wt.map((x) => `<div class="row li"><span>${esc(x.title)}</span><small class="wn">확인 기다려요</small></div>`).join('')}${ok.map((x) => `<div class="row li"><span>${esc(x.title)} <small class="an">했어요 +${x.n}</small></span>${btn(`data-do="undo" data-id="${x.id}" data-sure="1"`, sure === x.id ? '정말 되돌릴까요?' : '되돌리기', 'sm')}</div>`).join('')}</div>
 ${has(S, 'learn') ? `<h2>오늘 배우기</h2><div class="card chs">${subs(k).map((x) => { const y = st.find((z) => z.kind === x); return `<span class="${d.includes(x) ? 'ok' : ''}">${SK[x]}${y && !isCard(x) ? ` ${y.score}/${y.total}` : ''}</span>`; }).join('')}${extra.map((x) => `<span class="ok">${SK[x.kind]}${!isCard(x.kind) ? ` ${x.score}/${x.total}` : ''}</span>`).join('')}</div>` : ''}
+${has(S, 'play') && k.play ? `<h2>오늘의 놀이</h2><div class="card chs"><span class="${k.play.quiz ? 'ok' : ''}">퀴즈${k.play.quiz ? ` +${k.play.quiz}` : ''}</span>${(k.play.spin.length ? k.play.spin : [0]).map((n) => `<span class="${n ? 'ok' : ''}">룰렛${n ? ` +${n}` : ''}</span>`).join('')}</div><p class="mut">놀이로 받은 스티커는 마을에만 쓰고 소원에는 세지 않아요.</p>` : ''}
 ${['am', 'pm'].filter((s) => slotSay(k, s)).length ? `<h2>아침과 저녁 순서</h2><div class="card">${['am', 'pm'].filter((s) => slotSay(k, s)).map((s) => `<div class="row li"><span>${FN[s]}</span><small>${slotSay(k, s)}</small></div>`).join('')}</div>` : ''}
 <h2>모으는 소원</h2><div class="card">${w ? `<b>${esc(w.title)}</b><small>${w.got}/${w.need} · ${w.need - w.got}개 남음</small><div class="bar"><i style="width:${w.got / w.need * 100}%"></i></div>` : '<p class="mut">아직 없어요.</p>'}</div>`;
 }
@@ -200,7 +206,7 @@ function wishForm() {
 let calSay = '', calErr = false, skySay = '';
 const CAL = { none: '아직 연결하지 않았어요', cal: '이 주소로 일정을 읽지 못했어요. 주소를 새로 복사해 주세요', family: MSG.family };
 async function checkCal() {
-  const t = await jwt(), r = await fetch('/cal', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t }, body: '{}' }).then((x) => x.json()).catch(() => ({ err: 'net' }));
+  const t = pm ? '' : await jwt(), r = await fetch('/cal', { method: 'POST', headers: { 'content-type': 'application/json', ...(t ? { authorization: 'Bearer ' + t } : {}) }, body: JSON.stringify(pm ? { token: ptk } : {}) }).then((x) => x.json()).catch(() => ({ err: 'net' }));
   calErr = !!r.err;
   calSay = r.err ? CAL[r.err] || MSG[r.err] || MSG.server : `잘 읽고 있어요. 앞으로 2주 일정 ${r.list.length}개${r.dday.length ? `, D-day ${r.dday.length}개(${r.dday.map((x) => x.title).join(', ')})` : ''}`;
 }
@@ -220,7 +226,10 @@ let drafts = false;
 function draftList() {
   return `<h2>영어 신문과 독해 ${S.drafts.length}편</h2><p class="mut">AI가 쓴 글이에요. 내용과 답을 확인해 주세요. 뺀 글은 아이에게 나오지 않아요.</p>${S.drafts.map((l) => `<div class="card"><small>${l.kind === 'news' ? '영어 신문' : l.lv === 1 ? '독해 · 초1~2' : '독해'}</small><b>${esc(l.title)}</b><p>${esc(l.text)}</p>${l.qs.map((q, i) => `<div class="li"><span><b>${i + 1}. ${esc(q.q)}</b><small class="an">답: ${esc(q.o[0])}</small><small>다른 보기: ${q.o.slice(1).map(esc).join(' / ')}</small></span></div>`).join('')}${l.src.filter((x) => /^https:/.test(x)).map((x) => `<small><a href="${esc(x)}" target="_blank" rel="noopener noreferrer">참고한 곳: ${esc(x.split('/')[2])}</a></small>`).join('')}<div class="two">${btn(`data-les="no" data-id="${l.id}"`, '빼기')}${btn(`data-les="ok" data-id="${l.id}"`, '승인', 'pri')}</div></div>`).join('')}${btn('data-les="all" data-id="all" data-sure="1"', sure === 'all' ? `정말 ${S.drafts.length}편을 모두 승인할까요?` : '남은 글 모두 승인', 'pri')}<p></p>${btn('data-drafts=""', '나중에 하기')}`;
 }
+// 아이폰은 사파리와 홈 화면 앱이 저장한 것을 나누어 쓰지 않는다. 먼저 홈 화면에 추가해야 다시 잇지 않는다
+const homeFirst = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone ? '<p class="tip"><b>아이폰이면 먼저</b> 공유 버튼에서 <b>홈 화면에 추가</b>를 누르고, 생긴 아이콘으로 열어 주세요. 여기서 이으면 나중에 한 번 더 이어야 해요.</p>' : '');
 function login(m) {
+  if (pm) { $('#app').innerHTML = `<div class="login"><h1>우리집 마을</h1><p>이 폰을 이을 번호 8자리를 넣어 주세요. 이미 이은 폰의 설정 → 우리 가족에서 받을 수 있어요.</p>${homeFirst()}<form id="pf" novalidate><label for="pc">잇기 번호</label><input id="pc" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="0000 0000"><button class="pri">폰 잇기</button></form><p class="er" role="alert">${m || ''}</p><details><summary>이어 둔 폰이 없어요</summary><p class="mut">Supabase의 SQL Editor에서 이 줄을 실행하면 가족마다 번호가 나와요.</p><b class="cp">select * from town.phone_codes();</b></details></div>`; return; }
   $('#app').innerHTML = `<div class="login"><h1>우리집 마을</h1><p>가족으로 등록된 Google 계정만 들어올 수 있어요. 처음 설치했다면 로그인한 뒤 설정이 시작돼요.</p>${google ? btn('data-g="1"', 'Google로 로그인', 'pri') : btn('data-again="1"', '다시 확인하기', 'pri')}<p class="er" role="alert">${m || (google ? '' : 'Supabase에서 Google 로그인을 먼저 켜 주세요')}</p></div>`;
 }
 // 안쪽 화면에 들어가면 방문 기록을 하나 쌓아 스와이프와 뒤로 버튼으로 나올 수 있게 한다
@@ -231,7 +240,7 @@ function trail() {
   if (leaving || deep() === inside()) return;
   if (deep()) history.pushState({ deep: 1 }, ''); else { leaving = true; history.back(); }
 }
-function out() { edit = null; who = ''; drafts = false; sure = ''; render(); scrollTo(0, 0); }
+function out() { edit = null; num = null; who = ''; drafts = false; sure = ''; render(); scrollTo(0, 0); }
 addEventListener('popstate', () => { if (leaving) { leaving = false; if (S) trail(); } else if (S && deep() && !inside()) out(); else if (S && !deep() && inside()) history.back(); });
 function render() {
   if (!S) return;
@@ -243,19 +252,23 @@ function render() {
   paint();
 }
 const jwt = () => sb.auth.getSession().then((r) => r.data.session && r.data.session.access_token);
+const keepTok = (t) => { ptk = t; if (t) localStorage.setItem('town.phone', t); else localStorage.removeItem('town.phone'); };
 async function call(fn, a) {
+  if (pm) { const r = await rpc(cfg, fn.replace('home_', 'phone_'), { p_token: ptk, ...a }); if (r.token) { keepTok(r.token); delete r.token; } return r; }
   const t = await jwt();
   if (!t) { S = null; login(); return { err: 'out' }; }
   return rpc(cfg, fn, a, t);
 }
 function take(r) {
   if (r.err === 'out') return false;
-  if (r.err === 'start') { setup.start({ call, lvn, pre: PRE, mail: async () => String((await sb.auth.getSession()).data.session.user.email).toLowerCase(), lost: take, done: opened }); return false; }
+  if (r.err === 'start') { setup.start({ call, lvn, pm, tip: homeFirst, pre: PRE, mail: async () => String((await sb.auth.getSession()).data.session.user.email).toLowerCase(), lost: take, done: opened }); return false; }
+  if (r.err === 'phone') { const was = !!ptk; S = null; edit = null; setup.stop(); keepTok(''); login(was ? '이 폰의 연결이 끊겼어요. 새 번호로 다시 이어 주세요' : ''); return false; }
   if (r.err === 'family') { S = null; setup.stop(); sb.auth.signOut(); login(MSG.family); return false; }
   if (r.err) { if (!S) $('#app').innerHTML = `<div class="login"><p>${MSG[r.err] || MSG.server}</p>${btn('data-re="1"', '다시 불러오기', 'pri')}</div>`; else toast(MSG[r.err] || MSG.server); return false; }
   S = trim(r);
   S.kids.forEach((k) => { S.learn[k.id] = { again: [0, 0], ink: {}, ws: {}, ...S.learn[k.id] }; });
   if (r.code) code = r.code;
+  if (r.num) num = { c: r.num, of: r.num_of };
   if (room !== S.topic) { if (rt) rt.close(); room = S.topic; rt = connect(cfg, room, { state(s) { if (s === 'on') load(); }, msg(e) { if (e === 'changed') load(); } }); }
   return true;
 }
@@ -269,7 +282,7 @@ async function newLessons() {
   if (!w.length || sent === id || localStorage.getItem('town.les') === id) return; sent = id;
   try { const list = (await (await fetch('/lessons.json')).json()).filter((x) => w.includes(x.kind + (x.lv || 3))); const r = await call('home_act', { p_do: 'lessons', p: { list } }); if (r.err) return; localStorage.setItem('town.les', id); if (take(r) && !edit && !drafts) render(); } catch { sent = false; }
 }
-async function load() { const n = S && S.devices.length, r = await call('home_state'); if (!take(r)) return; if (n !== null && S.devices.length > n && code) { code = ''; toast('아이패드를 등록했어요'); } if (!edit && !($('#cu') && $('#cu').value) && !(document.activeElement && ['al', 'pa'].includes(document.activeElement.id))) render(); newLessons(); if (!synced) { synced = true; await push.sync(S.push, act); if (tab === 'set' && !edit) render(); } }
+async function load() { const n = S && S.devices.length, p = S && num && S.adults.find((a) => a.id === num.of), r = await call('home_state'); if (!take(r)) return; if (n !== null && S.devices.length > n && code) { code = ''; toast('아이패드를 등록했어요'); } if (p && num) { const q = S.adults.find((a) => a.id === num.of); if (!q || q.n > p.n) { num = null; if (edit && edit.fam === 'who') edit = null; toast('폰을 이었어요'); } } if (!edit && !($('#cu') && $('#cu').value) && !(document.activeElement && ['al', 'pa'].includes(document.activeElement.id))) render(); newLessons(); if (!synced) { synced = true; await push.sync(S.push, act); if (tab === 'set' && !edit) render(); } }
 async function act(d, p, msg) {
   if (busy) return false;
   busy = true;
@@ -281,7 +294,7 @@ async function act(d, p, msg) {
   if (msg) toast(msg);
   return true;
 }
-const keep = () => { if (edit.fam) { edit.name = $('#fn').value; if ($('#fe')) edit.email = $('#fe').value; } for (const [i, k] of [['od', 'once'], ['st', 'start'], ['ak', 'ask'], ['mi', 'mins']]) if ($('#' + i)) edit[k] = k === 'mins' ? Number($('#mi').value) : $('#' + i).value; if ($('#t')) edit.title = $('#t').value; if ($('#n')) edit.need = Number($('#n').value); };
+const keep = () => { if (edit.fam && $('#fn')) { edit.name = $('#fn').value; if ($('#fe')) edit.email = $('#fe').value; } for (const [i, k] of [['od', 'once'], ['st', 'start'], ['ak', 'ask'], ['mi', 'mins']]) if ($('#' + i)) edit[k] = k === 'mins' ? Number($('#mi').value) : $('#' + i).value; if ($('#t')) edit.title = $('#t').value; if ($('#n')) edit.need = Number($('#n').value); };
 const DONE = { unadult: '뺐어요. 이제 들어올 수 없어요', ok: '스티커를 줬어요', grant: '이뤄 준 소원으로 남겼어요', undo: '되돌렸어요', unwish: '소원을 뺐어요', untask: '지웠어요. 받은 스티커는 그대로예요', season: '바꿨어요', unmeet: '약속을 지웠어요. 지난 기록은 그대로예요', run_ok: '약속을 지킨 것으로 남겼어요', run_no: '되돌렸어요', cut: '아이패드 연결을 끊었어요' };
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('button'), d = b && b.dataset;
@@ -330,6 +343,8 @@ document.addEventListener('click', async (ev) => {
   else if (d.lk) { lk = Number(d.lk); render(); }
   else if (d.feat) { const o = S.off || []; await act('feat', { off: o.includes(d.i) ? o.filter((x) => x !== d.i) : o.concat(d.i) }, o.includes(d.i) ? '켰어요' : '껐어요'); sub = 'task'; render(); }
   else if (d.fam) { const k = S.kids.find((x) => x.id === d.id); edit = { fam: d.fam, id: d.id, name: k ? k.name : '', lv: k ? k.lv : 0, email: '' }; render(); scrollTo(0, 0); }
+  else if (d.num) { await act('phone_num', { id: edit.id }); render(); }
+  else if (d.ncut) { if (sure !== 'ncut') { sure = 'ncut'; return render(); } sure = ''; await act('phone_cut', { id: edit.id }, '끊었어요'); render(); }
   else if (d.fin) { if (d.fin === 'code') await act('code', {}); else { fin = false; code = ''; } render(); scrollTo(0, 0); }
   else if (d.sub) { tab = sub = d.sub; edit = null; sure = ''; render(); }
   else if (d.tab) { drafts = false; who = ''; tab = d.tab === 'plan' ? sub : d.tab; edit = null; sure = ''; code = ''; render(); scrollTo(0, 0); if (tab === 'set') { const v = S.out.cal; Promise.all([v && checkCal(), checkSky()]).then(() => { if (tab === 'set' && !($('#cu') && $('#cu').value) && !(document.activeElement && ['al', 'pa'].includes(document.activeElement.id))) render(); }); } }
@@ -352,7 +367,8 @@ document.addEventListener('click', async (ev) => {
     sure = '';
     if (await act(d.do, d.do === 'season' ? { on: !!d.id } : { id: d.id || '' }, DONE[d.do])) edit = null;
     render();
-  } else if (d.out) { setup.stop(); if (rt) rt.close(); rt = null; room = ''; S = null; await sb.auth.signOut(); login(); }
+  } else if (d.out && pm && S && sure !== 'out') { sure = 'out'; render(); }
+  else if (d.out) { sure = ''; setup.stop(); if (rt) rt.close(); rt = null; room = ''; if (pm) { await call('home_act', { p_do: 'phone_out', p: {} }); keepTok(''); } S = null; if (!pm) await sb.auth.signOut(); login(); }
   else if (d.g) {
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/phone', queryParams: { prompt: 'select_account' } } });
     if (error) login('로그인을 시작하지 못했어요. 잠시 뒤 다시 해 주세요');
@@ -366,11 +382,20 @@ document.addEventListener('change', async (e) => { if (e.target.id !== 'pa' || !
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data !== 'today' || !S || edit) return; tab = 'ok'; who = ''; drafts = false; render(); scrollTo(0, 0); load(); });
 document.addEventListener('input', (e) => { if (e.target.id === 'n') $('#est').textContent = est(edit.kid, Number(e.target.value)); });
 document.addEventListener('submit', async (ev) => {
+  if (ev.target.id === 'pf') {
+    ev.preventDefault(); if (busy) return;
+    const c = $('#pc').value.replace(/\D/g, ''), er = (m) => { $('.er').textContent = m; };
+    if (c.length !== 8) return er('번호 8자리를 넣어 주세요');
+    busy = true; const x = await rpc(cfg, 'phone_pair', { p_code: c }); busy = false;
+    if (x.err) return er(MSG[x.err] || MSG.server);
+    keepTok(x.token); return load();
+  }
   ev.preventDefault();
   keep();
   const e = edit;
   if (e.fam) {
     e.name = $('#fn').value.trim(); if (!e.name) return toast('이름을 넣어 주세요');
+    if (e.fam === 'adult' && pm) { if (!await act('adult', { name: e.name })) return; edit = { fam: 'who', id: num.of }; render(); scrollTo(0, 0); return; }
     if (e.fam === 'adult') { e.email = $('#fe').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.email)) return toast('이메일을 다시 확인해 주세요'); if (!await act('adult', { name: e.name, email: e.email }, '넣었어요. 이제 자기 폰에서 로그인하면 돼요')) return; }
     else { if (!e.lv) return toast('나이를 골라 주세요'); if (S.kids.some((k) => k.id !== e.id && k.name === e.name)) return toast('이름이 같아요. 서로 다르게 불러 주세요'); if (!await act(e.id ? 'kid_name' : 'kid_new', { kid: e.id, name: e.name, lv: Number(e.lv) }, e.id ? '이름을 바꿨어요' : '넣었어요. 할 일은 계획에서 넣어 주세요')) return; newLessons(); }
     edit = null; render(); return scrollTo(0, 0);
@@ -409,6 +434,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S)
   const t = await jwt();
   if (why || back.get('code')) history.replaceState(null, '', '/phone');
   try { google = !!(await (await fetch(cfg.url.replace(/\/$/, '') + '/auth/v1/settings', { headers: { apikey: cfg.key } })).json()).external.google; } catch { if (!t) return login(MSG.net); google = true; }
-  if (t) return load();
+  pm = !t && (!!ptk || !google);
+  if (t || pm) return load();
   login(!why ? (back.get('code') ? '로그인을 마치지 못했어요. 다시 해 주세요' : '') : why === 'signup_disabled' ? '처음 들어오는 계정이라 막혔어요. Supabase에서 새 가입을 잠시 켜 주세요' : why === 'access_denied' ? '로그인을 취소했어요' : '로그인하지 못했어요. 다시 해 주세요');
 })();

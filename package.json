@@ -4,10 +4,11 @@
   "description": "우리집 마을",
   "scripts": {
     "build": "node scripts/build.mjs && node scripts/check.mjs",
-    "test": "npm run build && node test/sql.mjs && node test/ui.mjs && node test/town.mjs && node test/meet.mjs && node test/season.mjs && node test/quiz.mjs && node test/learn.mjs && node test/lines.mjs && node test/puzzle.mjs && node test/write.mjs && node test/cal.mjs && node test/out.mjs && node test/flow.mjs && node test/push.mjs && node test/age.mjs && node test/setup.mjs && node scripts/demo.mjs && node test/demo.mjs",
+    "test": "npm run build && node test/sql.mjs && node test/ui.mjs && node test/town.mjs && node test/play.mjs && node test/meet.mjs && node test/season.mjs && node test/quiz.mjs && node test/learn.mjs && node test/lines.mjs && node test/puzzle.mjs && node test/write.mjs && node test/cal.mjs && node test/out.mjs && node test/flow.mjs && node test/push.mjs && node test/age.mjs && node test/setup.mjs && node test/phone.mjs && node test/install.mjs && node scripts/demo.mjs && node test/demo.mjs",
     "sql": "node scripts/sql.mjs",
     "demo": "npm run build && node scripts/demo.mjs",
-    "dev": "wrangler dev"
+    "dev": "wrangler dev",
+    "setup": "node scripts/install.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

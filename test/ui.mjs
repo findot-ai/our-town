@@ -6,7 +6,7 @@ let n = 0; const ok = (t) => { n++; console.log('통과:', t); };
 try {
   const pad = watch(await (await b.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true })).newPage()), ph = watch(await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })).newPage());
 
-  await ph.goto(`http://localhost:${P}/phone`); await see(ph, 'Google 로그인을 먼저 켜 주세요'); s.o.gOn = true; await click(ph, '다시 확인하기'); await see(ph, 'Google로 로그인'); assert.equal(await ph.locator('input').count(), 0); await snap(ph, 'login'); ok('로그인은 Google만');
+  await ph.goto(`http://localhost:${P}/phone`); await see(ph, '번호 8자리'); s.o.gOn = true; await ph.reload(); await see(ph, 'Google로 로그인'); assert.equal(await ph.locator('input').count(), 0); await snap(ph, 'login'); ok('로그인은 Google만');
   await click(ph, 'Google로 로그인'); await see(ph, '새 가입을 잠시 켜 주세요'); assert.equal(new URL(ph.url()).search, ''); ok('막힌 이유를 알려 줌');
   s.o.who = 'other'; await click(ph, 'Google로 로그인'); await see(ph, '우리 가족으로 등록된 계정이 아니에요'); ok('가족이 아니면 막음');
   s.o.who = 'dad'; await click(ph, 'Google로 로그인'); await see(ph, '확인할 것'); assert.equal(new URL(ph.url()).search, ''); ok('부모 로그인');

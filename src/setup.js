@@ -2,7 +2,7 @@
 import { esc } from './api.js';
 import { TR, beastV, fitV, iso } from './engine.js';
 import { subs } from './learn.js';
-export const FEAT = [['learn', '배우기', '나이에 맞는 과목'], ['flow', '아침·저녁 순서', '양치, 가방 챙기기를 하나씩'], ['meet', '가족 약속', '함께 책 읽는 시간 같은 것'], ['cal', '일정과 날씨', '구글 캘린더와 우산 알림']];
+export const FEAT = [['learn', '배우기', '나이에 맞는 과목'], ['flow', '아침·저녁 순서', '양치, 가방 챙기기를 하나씩'], ['meet', '가족 약속', '함께 책 읽는 시간 같은 것'], ['cal', '일정과 날씨', '구글 캘린더와 우산 알림'], ['play', '오늘의 놀이', '하루 한 번 퀴즈와 룰렛. 받은 것은 마을에만 써요']];
 const TOWN = ['dino', 'sea', 'forest', 'robot'], LV = [4, 5, 6, 7, 8, 9, 10, 11];
 const $ = (s) => document.querySelector(s), blank = () => ({ name: '', lv: 0, no: [] });
 const btn = (d, t, c = '') => `<button type="button" class="${c}" ${d}>${t}</button>`;
@@ -16,11 +16,11 @@ const say = (k) => (!k.lv ? '나이를 골라 주세요' : N.step < 2 ? '첫 집
 const top = () => { const l = N.step ? N.kids : [{ name: '우리집 마을', lv: 9 }]; return `<div class="nt n${l.length}">${l.map((k, i) => { const t = TR[TOWN[i]]; return `<button type="button" class="nv ${N.step === 1 && i === N.cur && l.length > 1 ? 'on' : ''}" data-nu="cur" data-i="${i}" style="background:linear-gradient(${t.bg[0]},${t.bg[1]});color:${TOWN[i] === 'forest' ? '#14304a' : '#fff'}"><span class="nh"><b id="nn${i}">${esc(k.name || '새 친구')}</b>${N.step && k.lv ? `<em>${X.lvn(k.lv)}</em>` : ''}</span><canvas class="land"></canvas><canvas class="pet"></canvas><span class="nc">${N.step ? say(k) : '블록 마을이 기다리고 있어요'}</span></button>`; }).join('')}</div>`; };
 const two = (l, r) => `<div class="two">${l}${r}</div>`, back = btn('data-nu="back"', '이전', 'nw');
 const P = [
-  () => `<h1>마을을 열어 볼까요?</h1><label for="nc">설치 번호 8자리</label><input id="nc" inputmode="numeric" autocomplete="off" maxlength="9" value="${esc(N.code)}" placeholder="0000 0000"><small>설치 SQL을 실행하면 결과에 나와요. 잃어버렸으면 Supabase의 SQL Editor에서 이 줄을 실행하세요.<b class="cp">select town.start_code();</b></small><label for="nm">아이가 나를 부르는 이름</label><input id="nm" maxlength="10" autocomplete="off" value="${esc(N.name)}" placeholder="예: 엄마, 아빠, 할머니">${btn('data-nu="next"', '시작하기', 'pri')}${btn('data-out="1"', '다른 계정으로 로그인', 'ln')}`,
+  () => `<h1>마을을 열어 볼까요?</h1>${X.pm ? X.tip() : ''}<label for="nc">설치 번호 8자리</label><input id="nc" inputmode="numeric" autocomplete="off" maxlength="9" value="${esc(N.code)}" placeholder="0000 0000"><small>설치를 마치면 나오는 번호예요. 잃어버렸으면 Supabase의 SQL Editor에서 이 줄을 실행하세요.<b class="cp">select town.start_code();</b></small><label for="nm">아이가 나를 부르는 이름</label><input id="nm" maxlength="10" autocomplete="off" value="${esc(N.name)}" placeholder="예: 엄마, 아빠, 할머니">${btn('data-nu="next"', '시작하기', 'pri')}${X.pm ? '' : btn('data-out="1"', '다른 계정으로 로그인', 'ln')}`,
   () => { const k = N.kids[N.cur]; return `<h1>누가 살까요?</h1><label for="nk">이름이나 별명</label><input id="nk" maxlength="6" autocomplete="off" value="${esc(k.name)}" placeholder="예: 하린"><label>나이</label><div class="pick ag">${LV.map((n) => btn(`data-nu="lv" data-i="${n}" aria-pressed="${k.lv === n}"`, X.lvn(n))).join('')}</div><small>4~7세는 세는 나이예요.</small>${N.kids.length > 1 ? btn('data-nu="less"', '이 아이 빼기', 'ln') : ''}${N.kids.length < 4 ? two(btn('data-nu="more"', '아이 더 넣기'), btn('data-nu="next"', '다음', 'pri')) : btn('data-nu="next"', '다음', 'pri')}`; },
   () => `<h1>무엇을 할까요?</h1><p class="mut">끈 것은 화면에서 사라져요. 설정에서 언제든 다시 켤 수 있어요.</p><div class="row li"><span><b>할 일과 소원</b><small>스티커를 모아 마을을 지어요</small></span><small>늘 켜짐</small></div>${feats(N.off, 'data-nu="feat"')}${two(back, btn('data-nu="next"', '다음', 'pri'))}`,
   () => `<h1>첫 할 일을 골라요</h1><p class="mut">나이에 맞춰 골라 두었어요. 나중에 계획에서 고치고 더할 수 있어요.</p>${N.kids.map((k, j) => `<b class="hd">${esc(k.name)}</b><div class="pick chips">${tasks(k).map((t, i) => btn(`data-nu="task" data-i="${j},${i}" aria-pressed="${!k.no.includes(i)}"`, t[0])).join('')}</div>`).join('')}${two(back, btn('data-nu="next"', '다음', 'pri'))}`,
-  () => `<h1>함께 쓸 어른이 있나요?</h1><p class="mut">그 사람의 Google 이메일을 넣으면 자기 폰에서 들어올 수 있어요. 나중에 설정에서 넣어도 돼요.</p><label for="na">아이가 부르는 이름</label><input id="na" maxlength="10" autocomplete="off" value="${esc(N.an)}" placeholder="예: 아빠"><label for="ne">Google 이메일</label><input id="ne" type="email" autocomplete="off" maxlength="200" value="${esc(N.ae)}" placeholder="name@example.com">${two(back, btn('data-nu="open"', '마을 열기', 'pri'))}`
+  () => `<h1>함께 쓸 어른이 있나요?</h1><p class="mut">${X.pm ? '이름만 넣으면 돼요. 마을을 연 뒤 설정 → 우리 가족에서 번호를 받아 그 사람의 폰을 이어요. 비워 두어도 돼요.' : '그 사람의 Google 이메일을 넣으면 자기 폰에서 들어올 수 있어요. 나중에 설정에서 넣어도 돼요.'}</p><label for="na">아이가 부르는 이름</label><input id="na" maxlength="10" autocomplete="off" value="${esc(N.an)}" placeholder="예: 아빠">${X.pm ? '' : `<label for="ne">Google 이메일</label><input id="ne" type="email" autocomplete="off" maxlength="200" value="${esc(N.ae)}" placeholder="name@example.com">`}${two(back, btn('data-nu="open"', '마을 열기', 'pri'))}`
 ];
 // 켜고 끄는 줄. 설정 화면도 함께 쓴다
 export const feats = (off, d) => FEAT.map(([k, t, s]) => `<div class="row li"><span><b>${t}</b><small>${s}</small></span>${btn(`${d} data-i="${k}" role="switch" aria-checked="${!off.includes(k)}" aria-label="${t}"`, off.includes(k) ? '꺼짐' : '켜짐', 'sm' + (off.includes(k) ? '' : ' yes'))}</div>`).join('');
@@ -51,11 +51,11 @@ document.addEventListener('click', async (ev) => {
   else if (d === 'task') { const [j, n] = i.split(',').map(Number), q = N.kids[j]; q.no = q.no.includes(n) ? q.no.filter((x) => x !== n) : q.no.concat(n); go(3); }
   else if (d === 'back') go(N.step - 1);
   else if (d === 'open') {
-    const an = N.an.trim(), ae = N.ae.trim();
+    const an = N.an.trim(), ae = X.pm ? '' : N.ae.trim();
     if (ae && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ae)) return no('이메일을 다시 확인해 주세요');
-    if (!an !== !ae) return no('이름과 이메일을 함께 넣거나 둘 다 비워 주세요');
+    if (!X.pm && !an !== !ae) return no('이름과 이메일을 함께 넣거나 둘 다 비워 주세요');
     if (ae && ae.toLowerCase() === (await X.mail())) return no('지금 로그인한 내 이메일이에요. 다른 사람의 이메일을 넣어 주세요');
-    const r = await send({ name: N.name, off: N.off, adult: ae ? { name: an, email: ae } : {}, kids: N.kids.map((q) => ({ name: q.name, lv: q.lv, tasks: picked(q).map(([title, icon, stars, chk, days]) => ({ title, icon, stars, chk, days })) })) });
+    const r = await send({ name: N.name, off: N.off, adult: X.pm ? (an ? { name: an } : {}) : ae ? { name: an, email: ae } : {}, kids: N.kids.map((q) => ({ name: q.name, lv: q.lv, tasks: picked(q).map(([title, icon, stars, chk, days]) => ({ title, icon, stars, chk, days })) })) });
     if (r) { N = null; localStorage.removeItem('town.new'); X.done(r); }
   } else if (N.step === 0) {
     if (N.code.replace(/\D/g, '').length !== 8) return no('설치 번호 8자리를 넣어 주세요');
