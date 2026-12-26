@@ -39,13 +39,13 @@ async function setup() {
 }
 async function app() {
   createServer((q, r) => { let p = q.url.split('?')[0]; if (p === '/') p = '/index.html'; const f = 'dist-demo' + p; if (!existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', T[f.split('.').pop()] || 'application/octet-stream'); r.end(readFileSync(f)); }).listen(4471);
-  const p = await open(1486, 900, 1); await p.goto('http://localhost:4471/'); await p.waitForSelector('body.on');
+  const p = await open(1486, 900, 1); await p.goto('http://localhost:4471/'); await p.waitForSelector('body.on', { timeout: 30000 });
   await p.addStyleTag({ content: '#pw,#hw{border-radius:0!important}' });
   await p.evaluate(async () => { await window.town.rpc('home_act', { p_do: 'season', p: { on: false } }); for (const f of document.querySelectorAll('iframe')) f.contentDocument.dispatchEvent(new Event('visibilitychange')); });
   const A = p.frameLocator('#pad'), H = p.frameLocator('#phone'), nav = (f, t) => f.locator('nav button', { hasText: t }).click(), cut = async (id, n) => { await p.waitForTimeout(700); await p.locator(id).screenshot({ path: `${O}/${n}.png` }); };
   await p.waitForTimeout(800); await cut('#pw', 'pad-home');
   for (const [t, n] of [['일정', 'cal'], ['할 일', 'todo'], ['마을', 'town'], ['약속', 'meet'], ['소원', 'wish'], ['배우기', 'learn']]) { await nav(A, t); await cut('#pw', 'pad-' + n); }
-  await nav(A, '마을'); await A.locator('[data-wa]').click(); await p.waitForTimeout(900); await cut('#pw', 'pad-walk'); await A.locator('[data-wx]').click(); await A.locator('[data-v="play"]').click(); await cut('#pw', 'pad-play'); await nav(A, '배우기');
+  await nav(A, '마을'); await A.locator('[data-wa]').click(); await p.waitForTimeout(900); await cut('#pw', 'pad-walk'); await A.locator('[data-wx]').click(); await A.locator('[data-v="trip"]').click(); await cut('#pw', 'pad-trip'); await A.locator('[data-v="town"]').first().click(); await A.locator('[data-v="play"]').click(); await cut('#pw', 'pad-play'); await nav(A, '배우기');
   await A.locator('.seg button', { hasText: '도담' }).click(); await cut('#pw', 'pad-learn-5'); await nav(A, '홈'); await A.locator('.fr [data-v="flow"]').click(); await cut('#pw', 'pad-flow');
   await nav(A, '홈'); await cut('#hw', 'phone-today'); for (const [t, n] of [['배우기', 'learn'], ['계획', 'plan'], ['소원', 'wish'], ['설정', 'set']]) { await nav(H, t); await H.locator('nav [aria-current]', { hasText: t }).waitFor({ timeout: 4000 }); await cut('#hw', 'phone-' + n); }
 }
