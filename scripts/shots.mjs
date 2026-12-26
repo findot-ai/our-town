@@ -45,7 +45,7 @@ async function app() {
   const A = p.frameLocator('#pad'), H = p.frameLocator('#phone'), nav = (f, t) => f.locator('nav button', { hasText: t }).click(), cut = async (id, n) => { await p.waitForTimeout(700); await p.locator(id).screenshot({ path: `${O}/${n}.png` }); };
   await p.waitForTimeout(800); await cut('#pw', 'pad-home');
   for (const [t, n] of [['일정', 'cal'], ['할 일', 'todo'], ['마을', 'town'], ['약속', 'meet'], ['소원', 'wish'], ['배우기', 'learn']]) { await nav(A, t); await cut('#pw', 'pad-' + n); }
-  await nav(A, '마을'); await A.locator('[data-v="play"]').click(); await cut('#pw', 'pad-play'); await nav(A, '배우기');
+  await nav(A, '마을'); await A.locator('[data-wa]').click(); await p.waitForTimeout(900); await cut('#pw', 'pad-walk'); await A.locator('[data-wx]').click(); await A.locator('[data-v="play"]').click(); await cut('#pw', 'pad-play'); await nav(A, '배우기');
   await A.locator('.seg button', { hasText: '도담' }).click(); await cut('#pw', 'pad-learn-5'); await nav(A, '홈'); await A.locator('.fr [data-v="flow"]').click(); await cut('#pw', 'pad-flow');
   await nav(A, '홈'); await cut('#hw', 'phone-today'); for (const [t, n] of [['배우기', 'learn'], ['계획', 'plan'], ['소원', 'wish'], ['설정', 'set']]) { await nav(H, t); await H.locator('nav [aria-current]', { hasText: t }).waitFor({ timeout: 4000 }); await cut('#hw', 'phone-' + n); }
 }

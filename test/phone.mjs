@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { MOM, open } from './db.mjs';
 import { click, see, serve, tab } from './server.mjs';
 let n = 0; const ok = (t) => { n++; console.log('통과:', t); };
-const P = 4490, num = async (db) => /(\d{4}) (\d{4})/.exec((await db.query('select town.start_code() as r')).rows[0].r).slice(1).join('');
+const P = 4497, num = async (db) => /(\d{4}) (\d{4})/.exec((await db.query('select town.start_code() as r')).rows[0].r).slice(1).join('');
 { // DB만
   const z = await open(true), st = (t) => z.rpc(null, 'phone_state', { p_token: t }), act = (t, d, p = {}) => z.rpc(null, 'phone_act', { p_token: t, p_do: d, p }), pair = (c) => z.rpc(null, 'phone_pair', { p_code: c });
   const one = { name: '엄마', off: [], adult: { name: '아빠' }, kids: [{ name: '하나', lv: 5, tasks: [] }] }, c = await num(z.db);
@@ -26,7 +26,10 @@ const s = await serve(P, true), { db, b, watch, snap, errs, over } = s;
 try {
   const page = async (ua) => watch(await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...(ua ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' } : {}) })).newPage()), url = `http://localhost:${P}/phone`, ph = await page(true), code = await num(db), next = () => ph.locator('[data-nu="next"]').click();
   await ph.goto(url); await see(ph, '마을을 열어 볼까요?'); await see(ph, '홈 화면에 추가'); assert.ok(!(await ph.locator('body').innerText()).includes('Google')); await snap(ph, 'start'); await ph.fill('#nc', code); await ph.fill('#nm', '엄마'); await next(); await ph.fill('#nk', '하린'); await ph.locator('[data-nu="lv"][data-i="9"]').click(); await next(); await see(ph, '무엇을 할까요?'); await next(); await see(ph, '첫 할 일'); await next(); await see(ph, '함께 쓸 어른');
-  assert.equal(await ph.locator('#ne').count(), 0); await ph.fill('#na', '아빠'); await snap(ph, 'adult'); await click(ph, '마을 열기'); await see(ph, '마을이 열렸어요'); await ph.locator('output').waitFor(); await click(ph, '나중에 잇기'); await see(ph, '하린'); await ph.reload(); await see(ph, '하린'); ok('Google 화면 없이 마을을 열고, 새로 고쳐도 그대로');
+  assert.equal(await ph.locator('#ne').count(), 0); await ph.fill('#na', '아빠'); await snap(ph, 'adult'); await click(ph, '마을 열기'); await see(ph, '마을이 열렸어요'); await ph.locator('output').waitFor();
+  // 아침 순서만 저장된 순간에 다시 그려도 멈추지 않는다
+  { const pm = (await db.query("delete from town.flow where slot = 'pm' returning *")).rows; assert.equal(pm.length, 1); const got = ph.waitForResponse((r) => /phone_state/.test(r.url())); await ph.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await got; await ph.waitForTimeout(300); assert.deepEqual(errs, []); await db.query(`insert into town.flow select * from jsonb_populate_record(null::town.flow, $1)`, [JSON.stringify(pm[0])]); ok('순서를 저장하는 도중에 그려도 괜찮음'); }
+  await click(ph, '나중에 잇기'); await see(ph, '하린'); await ph.reload(); await see(ph, '하린'); ok('Google 화면 없이 마을을 열고, 새로 고쳐도 그대로');
   await tab(ph, '설정'); await see(ph, '아직 폰을 잇지 않았어요'); await snap(ph, 'family'); await ph.locator('[data-fam="who"]', { hasText: '아빠' }).click(); await click(ph, '번호 받기'); await ph.locator('output').waitFor(); await snap(ph, 'num'); const c = (await ph.locator('output').innerText()).replace(/\D/g, '');
   const dd = await page(); await dd.goto(url); await see(dd, '번호 8자리'); await snap(dd, 'pair'); await click(dd, '폰 잇기'); await see(dd, '8자리를 넣어'); await dd.fill('#pc', '1234 5678'); await click(dd, '폰 잇기'); await see(dd, '번호가 달라요'); await dd.fill('#pc', c); await click(dd, '폰 잇기'); await see(dd, '하린'); await see(ph, '이은 폰 1대'); ok('다른 어른의 폰을 번호로 이음');
   await tab(ph, '설정'); await click(ph, '어른 넣기'); await ph.fill('#fn', '할머니'); await ph.locator('form .pri').click(); await see(ph, '할머니의 폰'); await ph.locator('output').waitFor(); await ph.locator('[data-back]').click(); await see(ph, '우리 가족');

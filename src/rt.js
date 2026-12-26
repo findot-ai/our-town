@@ -1,5 +1,5 @@
 /* Supabase Realtime broadcast 최소 클라이언트.
-   공식 라이브러리는 미니 2에 무거워서 필요한 부분만 쓴다. */
+   공식 라이브러리는 오래된 아이패드에 무거워서 필요한 부분만 쓴다. */
 export function connect(cfg, room, on) {
   let ws = null, ref = 0, beat = 0, wait = 1000, joinRef = '', alive = true, joined = false, timer = 0, stop = false;
   const topic = 'realtime:town-' + room;
